@@ -112,6 +112,8 @@ async function whop(path: string, init: RequestInit = {}): Promise<{ status: num
   } catch {
     body = { raw: text };
   }
+  // Status only — never log the path (it may contain a license key) or the body.
+  if (res.status !== 200) console.log(`whop ${init.method ?? 'GET'} status=${res.status}`);
   return { status: res.status, body };
 }
 
