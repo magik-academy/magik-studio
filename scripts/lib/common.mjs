@@ -1,7 +1,7 @@
 // Shared helpers for the Magik Studio scripts. Node 22+, no npm dependencies.
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync} from 'node:fs';
+import {createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
@@ -13,11 +13,21 @@ export const MAC = process.platform === 'darwin';
 export const p = (...parts) => join(root, ...parts);
 
 export const readJson = (file, fallback = null) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
+/** Replace dest with tmp. On Windows, rename cannot overwrite an existing file. */
+export function replaceFile(tmp, dest) {
+  try { renameSync(tmp, dest); }
+  catch (error) {
+    if (!WIN || (error.code !== 'EPERM' && error.code !== 'EEXIST' && error.code !== 'EACCES')) throw error;
+    unlinkSync(dest);
+    renameSync(tmp, dest);
+  }
+}
+
 export function writeJson(file, value) {
   mkdirSync(dirname(file), {recursive: true});
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n');
-  renameSync(tmp, file);
+  replaceFile(tmp, file);
 }
 
 export const config = () => readJson(p('config', 'studio.json'), {});
@@ -81,7 +91,7 @@ export async function concatFiles(sources, dest) {
     out.on('finish', resolve);
     writeNext(0);
   });
-  renameSync(tmp, dest);
+  replaceFile(tmp, dest);
 }
 
 
@@ -102,7 +112,7 @@ export async function download(url, dest, {sha, gitBlob, onProgress} = {}) {
       body.on('data', chunk => { done += chunk.length; onProgress?.(done, total); });
       await pipeline(body, createWriteStream(part, {flags: append ? 'a' : 'w'}));
       if (!await verified(part, {sha, gitBlob})) { writeFileSync(part, ''); throw Error('checksum mismatch'); }
-      renameSync(part, dest);
+      replaceFile(part, dest);
       return 'downloaded';
     } catch (error) {
       if (attempt === 5) throw Error(`Download failed after 5 tries (${url}): ${error.message}`);

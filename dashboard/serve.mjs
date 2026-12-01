@@ -1,19 +1,28 @@
 #!/usr/bin/env node
-// Magik Studio local dashboard. Listens on 127.0.0.1 only (default port 4700, or the next free one).
+// Magik Studio local dashboard. Listens on 127.0.0.1 and ::1 only (default port 4700, or the next free one).
 //   node dashboard/serve.mjs [port]
 // Pages live in dashboard/public. The API reads the studio's own files; nothing leaves this computer.
 import {createReadStream, existsSync, readdirSync, readFileSync, statSync, appendFileSync, mkdirSync} from 'node:fs';
 import {createServer} from 'node:http';
-import {extname, join, normalize, sep} from 'node:path';
-import {config, p, readJson, writeJson} from '../scripts/lib/common.mjs';
+import {extname, join, relative, resolve, isAbsolute} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {config, p, readJson, writeJson, WIN} from '../scripts/lib/common.mjs';
 
 const PUBLIC = p('dashboard', 'public');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8'};
 
-const inside = (base, rel) => { const full = normalize(join(base, rel)); return full.startsWith(base + sep) || full === base ? full : null; };
+const fold = s => WIN ? s.toLowerCase() : s;
+const inside = (base, rel) => {
+  const root = resolve(base);
+  const full = resolve(root, rel);
+  const relTo = relative(fold(root), fold(full));
+  if (relTo.startsWith('..') || isAbsolute(relTo)) return null;
+  return full;
+};
+const samePath = (a, b) => fold(resolve(a)) === fold(resolve(b));
 const json = (res, code, value) => { res.writeHead(code, {'content-type': 'application/json', 'cache-control': 'no-store'}); res.end(JSON.stringify(value)); };
-const foreignOrigin = req => { const o = req.headers.origin; return Boolean(o) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); };
+const foreignOrigin = req => { const o = req.headers.origin; return Boolean(o) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(o); };
 
 function stream(req, res, file) {
   if (!file || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); return res.end('Not found'); }
@@ -72,7 +81,7 @@ async function handle(req, res) {
     }
     return json(res, 404, {error: 'not found'});
   }
-  if (path === '/api/whoami') return json(res, 200, {app: 'magik-studio', version: config().studioVersion});
+  if (path === '/api/whoami') return json(res, 200, {app: 'magik-studio', version: config().studioVersion, root: p()});
   if (path === '/api/state') return json(res, 200, state());
   if (path === '/api/lessons') return json(res, 200, lessons());
   if (path === '/api/projects') return json(res, 200, projects());
@@ -91,15 +100,25 @@ async function handle(req, res) {
   return stream(req, res, inside(PUBLIC, path === '/' ? 'index.html' : path.slice(1)));
 }
 
-export function start(port) {
-  return new Promise((resolve, reject) => {
+function listen(port, host) {
+  return new Promise((ok, fail) => {
     const server = createServer((req, res) => handle(req, res).catch(e => json(res, 500, {error: e.message})));
-    server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    server.once('error', fail);
+    server.listen(port, host, () => ok(server));
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('serve.mjs')) {
+// 127.0.0.1 only would miss http://localhost on machines that resolve localhost to ::1 (common on Windows).
+export async function start(port) {
+  const v4 = await listen(port, '127.0.0.1');
+  try { await listen(port, '::1'); } catch (e) {
+    if (e.code !== 'EADDRINUSE' && e.code !== 'EAFNOSUPPORT' && e.code !== 'EADDRNOTAVAIL') { v4.close(); throw e; }
+  }
+  return v4;
+}
+
+const isMain = process.argv[1] && samePath(process.argv[1], fileURLToPath(import.meta.url));
+if (isMain) {
   let port = Number(process.argv[2] || process.env.PORT || config().dashboardPort || 4700);
   for (let i = 0; i < 20; i++, port++) {
     try { await start(port); writeJson(p('.state', 'dashboard.json'), {port, pid: process.pid}); console.log(`Magik Studio: http://localhost:${port}/`); break; }

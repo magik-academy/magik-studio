@@ -6,12 +6,21 @@
 // Always take links from here: the port moves up from 4700 when another program already uses it.
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {config, p, readJson} from './lib/common.mjs';
+import {resolve} from 'node:path';
+import {config, p, readJson, WIN} from './lib/common.mjs';
 
 const base = config().dashboardPort || 4700;
+const samePath = (a, b) => {
+  if (!a || !b) return false;
+  const n = s => resolve(s);
+  return WIN ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
+};
 async function ours(port) {
-  try { const r = await fetch(`http://127.0.0.1:${port}/api/whoami`, {signal: AbortSignal.timeout(800)}); return (await r.json()).app === 'magik-studio'; }
-  catch { return false; }
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/api/whoami`, {signal: AbortSignal.timeout(800)});
+    const data = await r.json();
+    return data.app === 'magik-studio' && samePath(data.root, p());
+  } catch { return false; }
 }
 async function find() {
   const noted = readJson(p('.state', 'dashboard.json'))?.port;

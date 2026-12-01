@@ -4,12 +4,13 @@
 //   node scripts/activate.mjs --status              ACTIVE <pack version> <updates until> | NOT_ACTIVE
 // Output codes for the activate skill: ACTIVATED, BOUND_TO_OTHER_MACHINE, INACTIVE, INVALID_KEY, NETWORK_ERROR.
 import {cpSync, existsSync, mkdirSync, renameSync, rmSync} from 'node:fs';
-import {concatFiles, config, download, p, readJson, run, sha256, writeJson} from './lib/common.mjs';
+import {concatFiles, config, download, p, readJson, run, sha256, writeJson, WIN} from './lib/common.mjs';
 import {machineId, machineLabel} from './lib/machine.mjs';
-import {resolve} from 'node:path';
+import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const samePath = (a, b) => WIN ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b);
+const isMain = process.argv[1] && samePath(process.argv[1], fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const cfg = config();
@@ -51,7 +52,7 @@ export async function installPack(pack) {
   rmSync(staging, {recursive: true, force: true}); mkdirSync(staging, {recursive: true});
   const r = run('tar', ['-xzf', archive, '-C', staging]); // bsdtar ships with macOS and Windows 10+
   if (!r.ok) throw Error(`Could not unpack the course pack: ${r.out}`);
-  if (!existsSync(`${staging}/manifest.json`)) throw Error('The course pack is incomplete (no manifest.json).');
+  if (!existsSync(join(staging, 'manifest.json'))) throw Error('The course pack is incomplete (no manifest.json).');
   const old = p('.cache', 'pack-previous');
   rmSync(old, {recursive: true, force: true});
   if (existsSync(p('pack'))) renameSync(p('pack'), old);
