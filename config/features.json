@@ -1,0 +1,599 @@
+{
+  "_note": "Installed on first use. Sizes are model bytes only; Python packages (torch etc.) add roughly 0.5-2 GB per environment.",
+  "features": {
+    "dereverb": {
+      "title": "Room reverb removal (NARA-WPE + Resemble Enhance)",
+      "lessons": [
+        "02"
+      ],
+      "venv": {
+        "name": "repair",
+        "requirements": "config/requirements-repair.txt",
+        "check": "import torch, torchaudio, nara_wpe, resemble_enhance"
+      },
+      "models": [
+        {
+          "id": "resemble-enhance",
+          "source": "huggingface:ResembleAI/resemble-enhance@4e3510ce4a8391159f665903544c5150bee7b2cb",
+          "license": "mit",
+          "dest": ".tools/models/resemble-enhance",
+          "bytes": 713177821,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/ResembleAI/resemble-enhance/resolve/4e3510ce4a8391159f665903544c5150bee7b2cb/README.md",
+              "bytes": 865,
+              "gitBlob": "5950a72121a27b0c0d6569118dae717d3e5aeb27"
+            },
+            {
+              "name": "enhancer_stage2/ds/G/default/mp_rank_00_model_states.pt",
+              "url": "https://huggingface.co/ResembleAI/resemble-enhance/resolve/4e3510ce4a8391159f665903544c5150bee7b2cb/enhancer_stage2/ds/G/default/mp_rank_00_model_states.pt",
+              "bytes": 713176232,
+              "sha256": "f9d035f318de3e6d919bc70cf7ad7d32b4fe92ec5cbe0b30029a27f5db07d9d6"
+            },
+            {
+              "name": "enhancer_stage2/ds/G/latest",
+              "url": "https://huggingface.co/ResembleAI/resemble-enhance/resolve/4e3510ce4a8391159f665903544c5150bee7b2cb/enhancer_stage2/ds/G/latest",
+              "bytes": 7,
+              "gitBlob": "331d858ce9b12fa6720414196a9dd6e0b6a0faaa"
+            },
+            {
+              "name": "enhancer_stage2/hparams.yaml",
+              "url": "https://huggingface.co/ResembleAI/resemble-enhance/resolve/4e3510ce4a8391159f665903544c5150bee7b2cb/enhancer_stage2/hparams.yaml",
+              "bytes": 717,
+              "gitBlob": "0946d9553860e839892e9fe1a3433b364952a93c"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 713177821,
+      "notes": "Separate Python 3.11 env (Platform notes). DeepSpeed with DS_BUILD_OPS=0; Windows support unqualified, test first."
+    },
+    "audio-cleanup": {
+      "title": "Voice denoise and music/voice separation (DeepFilterNet, HTDemucs)",
+      "lessons": [
+        "10"
+      ],
+      "venv": {
+        "name": "audio",
+        "requirements": "config/requirements-audio.txt",
+        "check": "import torch, torchaudio, df, demucs"
+      },
+      "models": [
+        {
+          "id": "htdemucs",
+          "source": "huggingface:adefossez/HTDemucs@cbc8a9b1a87023b7fd74e7b3412e6321c0eab003",
+          "license": null,
+          "dest": ".tools/models/htdemucs",
+          "bytes": 84026108,
+          "files": [
+            {
+              "name": "955717e8.safetensors",
+              "url": "https://huggingface.co/adefossez/HTDemucs/resolve/cbc8a9b1a87023b7fd74e7b3412e6321c0eab003/955717e8.safetensors",
+              "bytes": 84025440,
+              "sha256": "d9fa14133cfcc034a6758923bb3a8ca9f8dfd0b582134643bbf83f72c17576dd"
+            },
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/adefossez/HTDemucs/resolve/cbc8a9b1a87023b7fd74e7b3412e6321c0eab003/README.md",
+              "bytes": 647,
+              "gitBlob": "0c1beee7c19039f9d98c7a81f9efab8116e0f06a"
+            },
+            {
+              "name": "htdemucs.yaml",
+              "url": "https://huggingface.co/adefossez/HTDemucs/resolve/cbc8a9b1a87023b7fd74e7b3412e6321c0eab003/htdemucs.yaml",
+              "bytes": 21,
+              "gitBlob": "0d5f2089fa3e1a0335d93de070f6802598cd4a4d"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 84026108,
+      "notes": "HTDemucs weight license unconfirmed on the model card: verify before enabling for paid work."
+    },
+    "background-removal": {
+      "title": "Background removal and replacement (SAM 2.1 tiny)",
+      "lessons": [
+        "07"
+      ],
+      "venv": {
+        "name": "vision",
+        "requirements": "config/requirements-vision.txt",
+        "check": "import torch, sam2, cv2"
+      },
+      "models": [
+        {
+          "id": "sam2.1-hiera-tiny",
+          "source": "huggingface:facebook/sam2.1-hiera-tiny@de431c4043854a71d8101e17995dfe596bf101a5",
+          "license": "apache-2.0",
+          "dest": ".tools/models/sam2.1-hiera-tiny",
+          "bytes": 155935207,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/README.md",
+              "bytes": 19965,
+              "gitBlob": "12b65bdbc03bb143004d17be09037c39c19d6c5e"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/config.json",
+              "bytes": 5695,
+              "gitBlob": "e8fa1e6d6d31299bba32d2f5759c2d156c8a6bd1"
+            },
+            {
+              "name": "model.safetensors",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/model.safetensors",
+              "bytes": 155908064,
+              "sha256": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7"
+            },
+            {
+              "name": "preprocessor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/preprocessor_config.json",
+              "bytes": 683,
+              "gitBlob": "8499e53cb79bf1786a890021550e6994b9808f39"
+            },
+            {
+              "name": "processor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/processor_config.json",
+              "bytes": 95,
+              "gitBlob": "7556f607c3581a19f545de09d8b3fc98502b9f36"
+            },
+            {
+              "name": "video_preprocessor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/video_preprocessor_config.json",
+              "bytes": 705,
+              "gitBlob": "aceb9b5b612e726cea11ae4db21c0964629aac3a"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 155935207
+    },
+    "face-tracking": {
+      "title": "Face tracking and blur (MediaPipe + YuNet, already in core; SAM 2.1 for occlusions)",
+      "lessons": [
+        "08"
+      ],
+      "venv": {
+        "name": "vision",
+        "requirements": "config/requirements-vision.txt",
+        "check": "import torch, sam2, cv2"
+      },
+      "models": [
+        {
+          "id": "sam2.1-hiera-tiny",
+          "source": "huggingface:facebook/sam2.1-hiera-tiny@de431c4043854a71d8101e17995dfe596bf101a5",
+          "license": "apache-2.0",
+          "dest": ".tools/models/sam2.1-hiera-tiny",
+          "bytes": 155935207,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/README.md",
+              "bytes": 19965,
+              "gitBlob": "12b65bdbc03bb143004d17be09037c39c19d6c5e"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/config.json",
+              "bytes": 5695,
+              "gitBlob": "e8fa1e6d6d31299bba32d2f5759c2d156c8a6bd1"
+            },
+            {
+              "name": "model.safetensors",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/model.safetensors",
+              "bytes": 155908064,
+              "sha256": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7"
+            },
+            {
+              "name": "preprocessor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/preprocessor_config.json",
+              "bytes": 683,
+              "gitBlob": "8499e53cb79bf1786a890021550e6994b9808f39"
+            },
+            {
+              "name": "processor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/processor_config.json",
+              "bytes": 95,
+              "gitBlob": "7556f607c3581a19f545de09d8b3fc98502b9f36"
+            },
+            {
+              "name": "video_preprocessor_config.json",
+              "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/video_preprocessor_config.json",
+              "bytes": 705,
+              "gitBlob": "aceb9b5b612e726cea11ae4db21c0964629aac3a"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 155935207
+    },
+    "image-animation": {
+      "title": "Animate a still image (Depth Anything V2 + Tiny-SD + Blender parallax)",
+      "lessons": [
+        "06"
+      ],
+      "venv": {
+        "name": "gen",
+        "requirements": "config/requirements-gen.txt",
+        "check": "import torch, diffusers, transformers"
+      },
+      "models": [
+        {
+          "id": "depth-anything-v2-small-hf",
+          "source": "huggingface:depth-anything/Depth-Anything-V2-Small-hf@5426e4f0f36572d16453bbda7a8389317b1bef99",
+          "license": "apache-2.0",
+          "dest": ".tools/models/depth-anything-v2-small",
+          "bytes": 99179785,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/5426e4f0f36572d16453bbda7a8389317b1bef99/README.md",
+              "bytes": 4400,
+              "gitBlob": "2beda67327d9ea6b655b1cbae711342038eab576"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/5426e4f0f36572d16453bbda7a8389317b1bef99/config.json",
+              "bytes": 950,
+              "gitBlob": "9207d3a304e86517dab21638c559d8b3195d41b6"
+            },
+            {
+              "name": "model.safetensors",
+              "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/5426e4f0f36572d16453bbda7a8389317b1bef99/model.safetensors",
+              "bytes": 99173660,
+              "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
+            },
+            {
+              "name": "preprocessor_config.json",
+              "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/5426e4f0f36572d16453bbda7a8389317b1bef99/preprocessor_config.json",
+              "bytes": 775,
+              "gitBlob": "a7822a90a0e91a14d50d1996953bac8f389a4377"
+            }
+          ]
+        },
+        {
+          "id": "tiny-sd",
+          "source": "huggingface:segmind/tiny-sd@cad0bd7495fa6c4bcca01b19a723dc91627fe84f",
+          "license": "creativeml-openrail-m",
+          "dest": ".tools/models/tiny-sd",
+          "bytes": 1062110176,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/README.md",
+              "bytes": 1512,
+              "gitBlob": "47723de66d378bfb319a8f880f182f75a6692e6b"
+            },
+            {
+              "name": "model_index.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/model_index.json",
+              "bytes": 584,
+              "gitBlob": "2e4ef72e7255fde4b11688a97e10f32c63d7e4f1"
+            },
+            {
+              "name": "scheduler/scheduler_config.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/scheduler/scheduler_config.json",
+              "bytes": 691,
+              "gitBlob": "58c09c1f9552d43923bc5b091eab2c08f10cb0c2"
+            },
+            {
+              "name": "text_encoder/config.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/text_encoder/config.json",
+              "bytes": 722,
+              "gitBlob": "d7ebd88e52a8a3918c9482b0f208d84a03bf0f7c"
+            },
+            {
+              "name": "text_encoder/pytorch_model.bin",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/text_encoder/pytorch_model.bin",
+              "bytes": 246187869,
+              "sha256": "f99d8915149c782551f7d14aae5ca0b6e76a6e94d30e5dc86a349b228fbf92ad"
+            },
+            {
+              "name": "tokenizer/merges.txt",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/tokenizer/merges.txt",
+              "bytes": 524619,
+              "gitBlob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+            },
+            {
+              "name": "tokenizer/special_tokens_map.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/tokenizer/special_tokens_map.json",
+              "bytes": 472,
+              "gitBlob": "2c2130b544c0c5a72d5d00da071ba130a9800fb2"
+            },
+            {
+              "name": "tokenizer/tokenizer_config.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/tokenizer/tokenizer_config.json",
+              "bytes": 737,
+              "gitBlob": "2e8612a429492973fe60635b3f44a28b065cfac0"
+            },
+            {
+              "name": "tokenizer/vocab.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/tokenizer/vocab.json",
+              "bytes": 1059962,
+              "gitBlob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+            },
+            {
+              "name": "unet/config.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/unet/config.json",
+              "bytes": 755,
+              "gitBlob": "98ffc6c7143ac70bec9519a3d15f2fb2d432f959"
+            },
+            {
+              "name": "unet/diffusion_pytorch_model.bin",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/unet/diffusion_pytorch_model.bin",
+              "bytes": 646923637,
+              "sha256": "c9b63e57cb1479c946c73bf5484bc1a823dbe565158ea0ee40015a18844d9f29"
+            },
+            {
+              "name": "vae/config.json",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/vae/config.json",
+              "bytes": 759,
+              "gitBlob": "44895ace6f42cff1b08a3e27de530348118c2ad9"
+            },
+            {
+              "name": "vae/diffusion_pytorch_model.bin",
+              "url": "https://huggingface.co/segmind/tiny-sd/resolve/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/vae/diffusion_pytorch_model.bin",
+              "bytes": 167407857,
+              "sha256": "279228e5296858f5d330db506ff6a51fdcad0d69f87634b5e9133406110af9bf"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 1161289961,
+      "notes": "Tiny-SD is CreativeML OpenRAIL-M (use restrictions). Passed on MPS; test CUDA/CPU on Windows.",
+      "app": "blender"
+    },
+    "blender": {
+      "title": "Blender for 3D, parallax, some transitions and the editable timeline",
+      "lessons": [
+        "06",
+        "09"
+      ],
+      "venv": null,
+      "models": [],
+      "approxModelBytes": 0,
+      "app": "blender"
+    },
+    "dubbing": {
+      "title": "Translation EN<->PT/ES and stock voices (Marian OPUS + Kokoro)",
+      "lessons": [],
+      "venv": {
+        "name": "dub",
+        "requirements": "config/requirements-dub.txt",
+        "check": "import transformers, sentencepiece, kokoro"
+      },
+      "models": [
+        {
+          "id": "opus-mt-en-romance",
+          "source": "huggingface:Helsinki-NLP/opus-mt-en-ROMANCE@f8f3a28e8b6272d0ccc0290b832f699e154ae431",
+          "license": "apache-2.0",
+          "dest": ".tools/models/opus-mt-en-romance",
+          "bytes": 315126745,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/README.md",
+              "bytes": 2259,
+              "gitBlob": "d495bb785812934358a0edd760213c780af72927"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/config.json",
+              "bytes": 1403,
+              "gitBlob": "e2c7882d05248a3e47cfa69f3dc6d5cfd99a3c07"
+            },
+            {
+              "name": "generation_config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/generation_config.json",
+              "bytes": 293,
+              "gitBlob": "f07859fcab98712b231d115475990a962eebc851"
+            },
+            {
+              "name": "pytorch_model.bin",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/pytorch_model.bin",
+              "bytes": 312087009,
+              "sha256": "e64d119b5cb4d2baad0e54176c36f9a9cf3190bd2876484a2638dadcc8b1855a"
+            },
+            {
+              "name": "source.spm",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/source.spm",
+              "bytes": 779155,
+              "gitBlob": "374d7ff9919fcec9babf8dc63d35fe160e45cdfa"
+            },
+            {
+              "name": "target.spm",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/target.spm",
+              "bytes": 799001,
+              "gitBlob": "a7a8f69a1d8d59cd6c3bd431844a474337946963"
+            },
+            {
+              "name": "tokenizer_config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/tokenizer_config.json",
+              "bytes": 265,
+              "gitBlob": "1bbe7c27420449a8cb00ee2a920ca5517844f18e"
+            },
+            {
+              "name": "vocab.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE/resolve/f8f3a28e8b6272d0ccc0290b832f699e154ae431/vocab.json",
+              "bytes": 1457360,
+              "gitBlob": "f2ae57869fb8faf924896c53b525b29b2f636178"
+            }
+          ]
+        },
+        {
+          "id": "opus-mt-romance-en",
+          "source": "huggingface:Helsinki-NLP/opus-mt-ROMANCE-en@e9ca9975e3972afd80732f08ce01d3a1339f47f8",
+          "license": "apache-2.0",
+          "dest": ".tools/models/opus-mt-romance-en",
+          "bytes": 315130973,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/README.md",
+              "bytes": 2155,
+              "gitBlob": "b6ab6ea576a616a1474217dfa4a364d38c527799"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/config.json",
+              "bytes": 1366,
+              "gitBlob": "d53a30938309af55bb3dc44e59034a3acfd620ba"
+            },
+            {
+              "name": "generation_config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/generation_config.json",
+              "bytes": 293,
+              "gitBlob": "f07859fcab98712b231d115475990a962eebc851"
+            },
+            {
+              "name": "pytorch_model.bin",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/pytorch_model.bin",
+              "bytes": 312087009,
+              "sha256": "9d77bbbd43a214959e027ffc8713fbe31f8609d14827fba645f1361ca20a6f3a"
+            },
+            {
+              "name": "source.spm",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/source.spm",
+              "bytes": 800087,
+              "gitBlob": "9080d95ae1341be221ff48919ea4a362970ac9a0"
+            },
+            {
+              "name": "target.spm",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/target.spm",
+              "bytes": 779494,
+              "gitBlob": "090397efd72233e61e84abe704ff4d3146f451db"
+            },
+            {
+              "name": "tokenizer_config.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/tokenizer_config.json",
+              "bytes": 265,
+              "gitBlob": "87cd76224ab570a3aadf39215a6344011b170e4e"
+            },
+            {
+              "name": "vocab.json",
+              "url": "https://huggingface.co/Helsinki-NLP/opus-mt-ROMANCE-en/resolve/e9ca9975e3972afd80732f08ce01d3a1339f47f8/vocab.json",
+              "bytes": 1460304,
+              "gitBlob": "da7a7e613f68cd0373521753d65267e3ae6c345f"
+            }
+          ]
+        },
+        {
+          "id": "kokoro-82m",
+          "source": "huggingface:hexgrad/Kokoro-82M@f3ff3571791e39611d31c381e3a41a3af07b4987",
+          "license": "apache-2.0",
+          "dest": ".tools/models/kokoro-82m",
+          "bytes": 328275400,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/README.md",
+              "bytes": 6348,
+              "gitBlob": "d6dc124205ad567631d14cd8700f1af77a861c3f"
+            },
+            {
+              "name": "VOICES.md",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/VOICES.md",
+              "bytes": 7625,
+              "gitBlob": "ed78a806ffa121525449a848624600eae34037c7"
+            },
+            {
+              "name": "config.json",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/config.json",
+              "bytes": 2351,
+              "gitBlob": "14a726edd3718279eac426630879ff743955b16a"
+            },
+            {
+              "name": "kokoro-v1_0.pth",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/kokoro-v1_0.pth",
+              "bytes": 327212226,
+              "sha256": "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4"
+            },
+            {
+              "name": "voices/af_heart.pt",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_heart.pt",
+              "bytes": 523425,
+              "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"
+            },
+            {
+              "name": "voices/pf_dora.pt",
+              "url": "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/pf_dora.pt",
+              "bytes": 523425,
+              "sha256": "07e4ff987c5d5a8c3995efd15cc4f0db7c4c15e881b198d8ab7f67ecf51f5eb7"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 958533118,
+      "notes": "Needs espeak-ng (brew install espeak-ng / winget). Kokoro 0.9.4 + Misaki 0.9.4 per Platform notes."
+    },
+    "upscale": {
+      "title": "Upscaling (Real-ESRGAN x4plus) and frame interpolation (FFmpeg)",
+      "lessons": [],
+      "venv": {
+        "name": "vision",
+        "requirements": "config/requirements-vision.txt",
+        "check": "import torch, cv2"
+      },
+      "models": [
+        {
+          "id": "real-esrgan-x4plus",
+          "source": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+          "license": "see publisher",
+          "dest": ".tools/models/realesrgan",
+          "bytes": 67040989,
+          "files": [
+            {
+              "name": "RealESRGAN_x4plus.pth",
+              "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+              "bytes": 67040989,
+              "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 67040989
+    },
+    "voice-conversion": {
+      "title": "Voice conversion (OpenVoice V2) - only with the speaker's written consent",
+      "lessons": [],
+      "venv": {
+        "name": "voice",
+        "requirements": "config/requirements-voice.txt",
+        "check": "import torch"
+      },
+      "models": [
+        {
+          "id": "openvoicev2",
+          "source": "huggingface:myshell-ai/OpenVoiceV2@f36e7edfe1684461a8343844af60babc2efbb727",
+          "license": "mit",
+          "dest": ".tools/models/openvoice-v2",
+          "bytes": 131326699,
+          "files": [
+            {
+              "name": "README.md",
+              "url": "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/f36e7edfe1684461a8343844af60babc2efbb727/README.md",
+              "bytes": 5371,
+              "gitBlob": "75848c485475e0d9c9c145084a2d4f85bd74cf68"
+            },
+            {
+              "name": "converter/checkpoint.pth",
+              "url": "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/f36e7edfe1684461a8343844af60babc2efbb727/converter/checkpoint.pth",
+              "bytes": 131320490,
+              "sha256": "9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e"
+            },
+            {
+              "name": "converter/config.json",
+              "url": "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/f36e7edfe1684461a8343844af60babc2efbb727/converter/config.json",
+              "bytes": 838,
+              "gitBlob": "3e33566b0d976167bd5f15801ef7005d59143e2f"
+            }
+          ]
+        }
+      ],
+      "approxModelBytes": 131326699,
+      "notes": "Playbook element 124. Never installed by default."
+    }
+  }
+}

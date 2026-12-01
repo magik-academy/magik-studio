@@ -1,0 +1,2 @@
+# OpenVoice V2: pin from the publisher's release before enabling.
+torch==2.8.0

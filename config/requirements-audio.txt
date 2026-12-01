@@ -1,0 +1,7 @@
+# Kit v1.1: DeepFilterNet 0.5.6 + TorchAudio 2.8.0 (SoundFile backend), HTDemucs 4.1.0
+torch==2.8.0
+torchaudio==2.8.0
+soundfile
+deepfilternet==0.5.6
+demucs==4.1.0
+librosa

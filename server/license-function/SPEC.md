@@ -1,0 +1,67 @@
+# Magik license function: spec (stub, not deployed)
+
+A small HTTPS function that sits between the studio on the buyer's computer and Whop. It holds the only secret
+(`WHOP_API_KEY`), checks the license key, binds it to one computer, enforces the 12-month update window and returns a
+short-lived download link to the paid course pack. The studio never contains an API key.
+
+```
+studio (scripts/activate.mjs, scripts/update.mjs)  ->  license function (holds WHOP_API_KEY)  ->  api.whop.com
+                                                     ->  pack storage (private bucket, signed URLs)
+```
+
+## Hosting (decision pending)
+- Option A, recommended: Supabase Edge Function + Supabase Storage private bucket `magik-packs` (function and files in one place, signed URLs built in).
+- Option B: Netlify Function on a separate site (not mindtech.one, whose deploy rules replace the whole site) + Cloudflare R2 or Supabase Storage.
+- Base URL goes in `config/studio.json` -> `licenseServer`, e.g. `https://<project>.functions.supabase.co/license/api/v1`.
+
+## Whop setup
+1. Add the **Software** app to the Magik AI Video Academy product so each membership gets a `license_key` (buyers see it in Whop > Orders).
+2. Create an API key with `member:basic:read` and membership update rights; store it only as the function secret `WHOP_API_KEY`.
+3. Valid statuses: `active`, `completed` (one-time purchase), `trialing`. Anything else (refunded, canceled, expired, past_due) -> `INACTIVE`.
+
+Whop reference: GET `https://api.whop.com/api/v1/memberships/{license_key}` (accepts a license key in place of the `mem_` id),
+PATCH `/memberships/{id}` with `metadata` (merged). Docs: https://docs.whop.com/supported-business-models/saas
+
+## Endpoints
+
+### POST /api/v1/activate
+Request: `{licenseKey, machineId, machineLabel, studioVersion, os}`
+- `machineId` is a salted SHA-256 of the OS hardware UUID (scripts/lib/machine.mjs); the raw id never leaves the computer.
+
+Logic:
+1. `GET /memberships/{licenseKey}`. 404 -> `INVALID_KEY`. Status not valid -> `INACTIVE`.
+2. Machine binding (1 machine per license):
+   - `metadata.hwid` empty -> PATCH `{hwid: machineId, machineLabel, activatedAt}` -> continue.
+   - equal -> continue.
+   - different -> `BOUND_TO_OTHER_MACHINE` (buyer resets the key in Whop Orders, which clears it; support can also clear `metadata`).
+3. Update window: `updatesUntil = membership.created_at + 12 months` (store it in metadata on first activation so it never moves).
+4. Pick the newest pack release with `releasedAt <= updatesUntil` (from `releases.json` in the bucket).
+5. Return a signed URL valid for 15 minutes.
+
+Response 200: `{code: "OK", updatesUntil, token, pack: {version, url, sha256, bytes}}`
+Errors (200 with code, so the client can show a plain message): `INVALID_KEY`, `INACTIVE`, `BOUND_TO_OTHER_MACHINE`, `RATE_LIMITED`.
+
+`token`: HMAC-SHA256 (secret `TOKEN_SECRET`) over `{membershipId, machineId, updatesUntil}`; lets later calls skip a Whop round trip when Whop is slow (still re-check Whop at least daily).
+
+### POST /api/v1/pack/latest
+Request: `{licenseKey, machineId, have, token}`
+- Same checks as activate (status + hwid must match; no new binding).
+- If a release newer than `have` exists inside the window -> `OK` + signed URL.
+- If the only newer releases are after `updatesUntil` -> `UPDATES_EXPIRED` + `updatesUntil` (the studio keeps working).
+- If `have` is current -> `OK` with the same version (client does nothing).
+
+## Pack storage
+- Private bucket `magik-packs/`: `releases.json` + `magik-pack-<version>.tar.gz` (built by `paid-pack/build.mjs`, which prints the sha256).
+- `releases.json`: `[{version, file, sha256, bytes, releasedAt, minStudio}]`.
+
+## Abuse controls
+- Rate limit per license key and per IP (e.g. 10 activations/hour).
+- Log activations (membership id, hashed machine id, time, studio version, os). No IP stored beyond rate limiting.
+- Refund/chargeback: Whop status changes -> the next update check returns `INACTIVE`; files already on disk stay (accepted risk).
+
+## Test plan
+1. Sandbox membership -> activate on Mac A -> OK.
+2. Same key on Mac B / Windows PC -> BOUND_TO_OTHER_MACHINE. Reset in Whop -> Windows PC -> OK.
+3. Refund in sandbox -> pack/latest -> INACTIVE.
+4. Set created_at window in the past (test data) -> UPDATES_EXPIRED while the current pack keeps working.
+5. Signed URL expires after 15 minutes; checksum mismatch makes the client refuse the pack.

@@ -1,0 +1,18 @@
+{
+  "name": "magik-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Magik AI Video Academy local studio: installer, engine and dashboard for Claude Code and Codex.",
+  "engines": {"node": ">=22.20"},
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "plan": "node scripts/setup.mjs --plan",
+    "activate": "node scripts/activate.mjs",
+    "features": "node scripts/features.mjs",
+    "studio": "node scripts/link.mjs",
+    "dashboard": "node dashboard/serve.mjs",
+    "update": "node scripts/update.mjs",
+    "doctor": "node scripts/doctor.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+# Kit v1.1: Marian OPUS (Transformers), SentencePiece, Kokoro 0.9.4, Misaki 0.9.4, phonemizer (+ espeak-ng system library)
+torch==2.8.0
+transformers==4.57.6
+sentencepiece
+kokoro==0.9.4
+misaki[en]==0.9.4
+phonemizer
+soundfile

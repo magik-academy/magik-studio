@@ -1,0 +1,123 @@
+{
+  "setupVideo": "pack/lessons/00 - Setup.mp4",
+  "lessons": [
+    {
+      "id": "01",
+      "title": "Make your first Reel",
+      "duration": "0:52",
+      "say": "make my first Reel from <my video>",
+      "recipe": "pack/lessons/prompts/01 - Make your first Reel.md",
+      "requires": [],
+      "video": "pack/lessons/01 - Make your first Reel.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "02",
+      "title": "Reduce room reverb",
+      "duration": "0:43",
+      "say": "remove the room echo from my video",
+      "recipe": "pack/lessons/prompts/02 - Reduce room reverb.md",
+      "requires": [
+        "dereverb"
+      ],
+      "video": "pack/lessons/02 - Reduce room reverb.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "03",
+      "title": "Correct the color",
+      "duration": "0:42",
+      "say": "fix the color in my video",
+      "recipe": "pack/lessons/prompts/03 - Correct the color.md",
+      "requires": [],
+      "video": "pack/lessons/03 - Correct the color.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "04",
+      "title": "Place your B-roll",
+      "duration": "1:03",
+      "say": "add B-roll to my video",
+      "recipe": "pack/lessons/prompts/04 - Place your B-roll.md",
+      "requires": [],
+      "video": "pack/lessons/04 - Place your B-roll.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "05",
+      "title": "Animate a process",
+      "duration": "0:59",
+      "say": "animate the steps I explain in my video",
+      "recipe": "pack/lessons/prompts/05 - Animate a process.md",
+      "requires": [],
+      "video": "pack/lessons/05 - Animate a process.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "06",
+      "title": "Animate a still image",
+      "duration": "0:36",
+      "say": "animate this photo",
+      "recipe": "pack/lessons/prompts/06 - Animate a still image.md",
+      "requires": [
+        "image-animation"
+      ],
+      "video": "pack/lessons/06 - Animate a still image.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "07",
+      "title": "Replace a background",
+      "duration": "0:35",
+      "say": "replace the background behind me",
+      "recipe": "pack/lessons/prompts/07 - Replace a background.md",
+      "requires": [
+        "background-removal"
+      ],
+      "video": "pack/lessons/07 - Replace a background.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "08",
+      "title": "Track and blur a face",
+      "duration": "0:20",
+      "say": "blur this person's face",
+      "recipe": "pack/lessons/prompts/08 - Track and blur a face.md",
+      "requires": [
+        "face-tracking"
+      ],
+      "video": "pack/lessons/08 - Track and blur a face.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "09",
+      "title": "Choose a transition",
+      "duration": "0:36",
+      "say": "show me three transitions for this cut",
+      "recipe": "pack/lessons/prompts/09 - Choose a transition.md",
+      "requires": [],
+      "video": "pack/lessons/09 - Choose a transition.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "10",
+      "title": "Mix effects and music",
+      "duration": "0:40",
+      "say": "add music and a sound effect to my video",
+      "recipe": "pack/lessons/prompts/10 - Mix effects and music.md",
+      "requires": [],
+      "video": "pack/lessons/10 - Mix effects and music.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    },
+    {
+      "id": "11",
+      "title": "Explore the editing playbook",
+      "duration": "0:27",
+      "say": "what technique should I use here?",
+      "recipe": null,
+      "requires": [],
+      "video": "pack/lessons/11 - Explore the editing playbook.mp4",
+      "whopLesson": "https://whop.com/<company>/<product>/ (lesson link TBD)"
+    }
+  ]
+}

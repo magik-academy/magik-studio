@@ -1,0 +1,4 @@
+# From kit v1.1 Platform notes (Apple Silicon, Python 3.11). av<19: faster-whisper 1.2.1 failed with av 19.0.2 (11/24/2026).
+faster-whisper==1.2.1
+av==18.1.1
+numpy

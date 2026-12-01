@@ -1,0 +1,24 @@
+# Created on the user's computer, never committed
+.tools/
+.state/
+.cache/
+pack/
+projects/
+settings/user.json
+settings/license.json
+style/profile.json
+.env
+.env.local
+# Skill copies made by setup for each agent (source of truth is skills/)
+.claude/skills/
+.agents/skills/
+# OS / editor noise
+.DS_Store
+Thumbs.db
+node_modules/
+*.part
+SOUL.md
+ARCHITECT.md
+MEMORY.md
+brand/
+templates/

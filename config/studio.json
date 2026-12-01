@@ -1,0 +1,10 @@
+{
+  "studioVersion": "0.1.0",
+  "minNode": 22,
+  "_minNodeNote": "kit v1.1 needs Node 22.20+ for the HyperFrames skills installer",
+  "dashboardPort": 4700,
+  "licenseServer": "https://<license-host>/api/v1",
+  "supportEmail": "support@<domain>",
+  "whopCourseUrl": "https://whop.com/<company>/<product>/",
+  "python": "3.11"
+}

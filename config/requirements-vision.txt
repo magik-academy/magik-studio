@@ -1,0 +1,6 @@
+# SAM 2.1 tiny masks, MediaPipe, OpenCV, Real-ESRGAN. Pin after qualification.
+torch==2.8.0
+opencv-python-headless
+mediapipe
+sam2
+numpy

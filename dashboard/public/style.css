@@ -1,0 +1,32 @@
+:root{--ink:#14161a;--muted:#6b7280;--line:#e5e7eb;--accent:#0e121a;--gold:#c9a96e;--bg:#fafaf9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0}
+header{display:flex;gap:24px;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0}
+.brand{font-size:18px}
+nav{display:flex;gap:6px;flex:1}
+nav a{padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+nav a.on{background:var(--accent);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 16px}
+h2{font-size:18px;margin:32px 0 8px}
+.muted{color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+#setup-bar{height:100%;width:0;background:var(--gold);transition:width .4s}
+.next{font-size:18px;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.steps,.features{list-style:none;padding:0}
+.steps li,.features li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.done{color:#15803d}.failed{color:#b91c1c}.running{color:#a16207}
+.lesson-layout{display:grid;grid-template-columns:2fr 1fr;gap:28px}
+video{width:100%;border-radius:12px;background:#000;max-height:60vh}
+.say{display:flex;gap:10px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.say code{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer}
+button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.lesson-list{list-style:none;padding:0;margin:0}
+.lesson-list a{display:flex;justify-content:space-between;padding:10px;border-radius:8px;color:var(--ink);text-decoration:none}
+.lesson-list a.on{background:#fff;border:1px solid var(--line)}
+.lesson-list .check{color:#15803d}
+.project{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.project video{max-height:420px;width:auto;max-width:100%}
+#playbook-search{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;font-size:15px}
+#playbook{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;white-space:pre-wrap;line-height:1.5}
+@media (max-width:800px){.lesson-layout{grid-template-columns:1fr}}

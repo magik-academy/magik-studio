@@ -1,0 +1,4 @@
+# Face framing for 9:16 reframes (YuNet via OpenCV, MediaPipe Face/Hand Landmarker). Pin after Windows qualification.
+opencv-python-headless
+mediapipe
+numpy

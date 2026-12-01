@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Magik Studio local dashboard. Listens on 127.0.0.1 only (default port 4700, or the next free one).
+//   node dashboard/serve.mjs [port]
+// Pages live in dashboard/public. The API reads the studio's own files; nothing leaves this computer.
+import {createReadStream, existsSync, readdirSync, readFileSync, statSync, appendFileSync, mkdirSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {extname, join, normalize, sep} from 'node:path';
+import {config, p, readJson, writeJson} from '../scripts/lib/common.mjs';
+
+const PUBLIC = p('dashboard', 'public');
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8'};
+
+const inside = (base, rel) => { const full = normalize(join(base, rel)); return full.startsWith(base + sep) || full === base ? full : null; };
+const json = (res, code, value) => { res.writeHead(code, {'content-type': 'application/json', 'cache-control': 'no-store'}); res.end(JSON.stringify(value)); };
+const foreignOrigin = req => { const o = req.headers.origin; return Boolean(o) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); };
+
+function stream(req, res, file) {
+  if (!file || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); return res.end('Not found'); }
+  const size = statSync(file).size, type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  if (range) {
+    const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    res.writeHead(206, {'content-type': type, 'content-range': `bytes ${start}-${end}/${size}`, 'accept-ranges': 'bytes', 'content-length': end - start + 1});
+    return createReadStream(file, {start, end}).pipe(res);
+  }
+  res.writeHead(200, {'content-type': type, 'content-length': size, 'accept-ranges': 'bytes'});
+  createReadStream(file).pipe(res);
+}
+
+function state() {
+  const manifest = readJson(p('pack', 'manifest.json'));
+  const license = readJson(p('settings', 'license.json'));
+  const features = readJson(p('config', 'features.json'))?.features ?? {};
+  const installed = readJson(p('.state', 'features.json'), {});
+  return {
+    studioVersion: config().studioVersion,
+    setup: readJson(p('.state', 'setup.json'), {steps: {}}),
+    pack: manifest ? {version: manifest.version, updatesUntil: license?.updatesUntil ?? null, keyHint: license?.keyHint ?? null} : null,
+    features: Object.fromEntries(Object.entries(features).map(([id, f]) => [id, {title: f.title, installed: Boolean(installed[id]?.installed)}])),
+    user: readJson(p('settings', 'user.json'), null)?.name ?? null,
+  };
+}
+function lessons() {
+  const data = readJson(p('lessons', 'lessons.json'), {lessons: []});
+  const done = readJson(p('.state', 'lessons.json'), {done: []}).done;
+  return data.lessons.map(l => ({...l, done: done.includes(l.id), hasVideo: existsSync(p(l.video))}));
+}
+function projects() {
+  const dir = p('projects');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, {withFileTypes: true}).filter(d => d.isDirectory()).map(d => {
+    const exportsDir = ['06_Exports', 'exports'].map(x => join(dir, d.name, x)).find(existsSync);
+    const exports = exportsDir ? readdirSync(exportsDir).filter(f => f.toLowerCase().endsWith('.mp4'))
+      .map(f => ({file: f, url: `/media/project/${encodeURIComponent(d.name)}/${encodeURIComponent(f)}`, modified: statSync(join(exportsDir, f)).mtime})) : [];
+    return {name: d.name, exports: exports.sort((a, b) => b.modified - a.modified)};
+  }).sort((a, b) => b.name.localeCompare(a.name));
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const path = decodeURIComponent(url.pathname);
+  if (req.method === 'POST') {
+    if (foreignOrigin(req)) return json(res, 403, {error: 'forbidden'});
+    if (path === '/api/notes') {
+      let body = ''; for await (const chunk of req) { body += chunk; if (body.length > 20000) break; }
+      const note = JSON.parse(body || '{}');
+      mkdirSync(p('.state'), {recursive: true});
+      appendFileSync(p('.state', 'notes.jsonl'), JSON.stringify({at: new Date().toISOString(), kind: String(note.kind || 'note'),
+        where: String(note.where || ''), text: String(note.text || '').slice(0, 4000)}) + '\n');
+      return json(res, 200, {ok: true});
+    }
+    return json(res, 404, {error: 'not found'});
+  }
+  if (path === '/api/whoami') return json(res, 200, {app: 'magik-studio', version: config().studioVersion});
+  if (path === '/api/state') return json(res, 200, state());
+  if (path === '/api/lessons') return json(res, 200, lessons());
+  if (path === '/api/projects') return json(res, 200, projects());
+  if (path === '/api/playbook') {
+    const file = p('pack', 'playbook', 'playbook-148-en.md');
+    return existsSync(file) ? json(res, 200, {markdown: readFileSync(file, 'utf8')}) : json(res, 404, {error: 'locked'});
+  }
+  let m;
+  if ((m = /^\/media\/lesson\/(\d{2})$/.exec(path))) return stream(req, res, (() => { const l = lessons().find(x => x.id === m[1]); return l ? p(l.video) : null; })());
+  if (path === '/media/setup') return stream(req, res, p(readJson(p('lessons', 'lessons.json')).setupVideo));
+  if ((m = /^\/media\/project\/([^/]+)\/([^/]+\.mp4)$/i.exec(path))) {
+    const dir = inside(p('projects'), m[1]);
+    const file = dir && (['06_Exports', 'exports'].map(x => inside(dir, join(x, m[2]))).find(f => f && existsSync(f)));
+    return stream(req, res, file);
+  }
+  return stream(req, res, inside(PUBLIC, path === '/' ? 'index.html' : path.slice(1)));
+}
+
+export function start(port) {
+  return new Promise((resolve, reject) => {
+    const server = createServer((req, res) => handle(req, res).catch(e => json(res, 500, {error: e.message})));
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('serve.mjs')) {
+  let port = Number(process.argv[2] || process.env.PORT || config().dashboardPort || 4700);
+  for (let i = 0; i < 20; i++, port++) {
+    try { await start(port); writeJson(p('.state', 'dashboard.json'), {port, pid: process.pid}); console.log(`Magik Studio: http://localhost:${port}/`); break; }
+    catch (e) { if (e.code !== 'EADDRINUSE') throw e; }
+  }
+}

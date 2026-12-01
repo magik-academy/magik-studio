@@ -1,0 +1,389 @@
+[
+  {
+    "repository": "depth-anything/Depth-Anything-V2-Small-hf",
+    "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "license": "apache-2.0",
+    "bytes": 99179785,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 4400,
+        "git_blob": "2beda67327d9ea6b655b1cbae711342038eab576"
+      },
+      {
+        "path": "config.json",
+        "bytes": 950,
+        "git_blob": "9207d3a304e86517dab21638c559d8b3195d41b6"
+      },
+      {
+        "path": "model.safetensors",
+        "bytes": 99173660,
+        "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 775,
+        "git_blob": "a7822a90a0e91a14d50d1996953bac8f389a4377"
+      }
+    ]
+  },
+  {
+    "repository": "hexgrad/Kokoro-82M",
+    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+    "license": "apache-2.0",
+    "bytes": 328275400,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 6348,
+        "git_blob": "d6dc124205ad567631d14cd8700f1af77a861c3f"
+      },
+      {
+        "path": "VOICES.md",
+        "bytes": 7625,
+        "git_blob": "ed78a806ffa121525449a848624600eae34037c7"
+      },
+      {
+        "path": "config.json",
+        "bytes": 2351,
+        "git_blob": "14a726edd3718279eac426630879ff743955b16a"
+      },
+      {
+        "path": "kokoro-v1_0.pth",
+        "bytes": 327212226,
+        "sha256": "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4"
+      },
+      {
+        "path": "voices/af_heart.pt",
+        "bytes": 523425,
+        "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"
+      },
+      {
+        "path": "voices/pf_dora.pt",
+        "bytes": 523425,
+        "sha256": "07e4ff987c5d5a8c3995efd15cc4f0db7c4c15e881b198d8ab7f67ecf51f5eb7"
+      }
+    ]
+  },
+  {
+    "repository": "ResembleAI/resemble-enhance",
+    "revision": "4e3510ce4a8391159f665903544c5150bee7b2cb",
+    "license": "mit",
+    "bytes": 713177821,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 865,
+        "git_blob": "5950a72121a27b0c0d6569118dae717d3e5aeb27"
+      },
+      {
+        "path": "enhancer_stage2/ds/G/default/mp_rank_00_model_states.pt",
+        "bytes": 713176232,
+        "sha256": "f9d035f318de3e6d919bc70cf7ad7d32b4fe92ec5cbe0b30029a27f5db07d9d6"
+      },
+      {
+        "path": "enhancer_stage2/ds/G/latest",
+        "bytes": 7,
+        "git_blob": "331d858ce9b12fa6720414196a9dd6e0b6a0faaa"
+      },
+      {
+        "path": "enhancer_stage2/hparams.yaml",
+        "bytes": 717,
+        "git_blob": "0946d9553860e839892e9fe1a3433b364952a93c"
+      }
+    ]
+  },
+  {
+    "repository": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "license": "mit",
+    "bytes": 1621667428,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 1445,
+        "git_blob": "284b65fb822d8d95331b288fc2af14bc28ce3db7"
+      },
+      {
+        "path": "config.json",
+        "bytes": 2263,
+        "git_blob": "0351d1d6870005e865747b781b5d7c23ea0459cd"
+      },
+      {
+        "path": "model.bin",
+        "bytes": 1617884929,
+        "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 340,
+        "git_blob": "931c77a740890c46365c7ae0c9d350ba3cca908f"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 2710337,
+        "git_blob": "17456db595adc78a973f97d69d8cb50bc87c0b1c"
+      },
+      {
+        "path": "vocabulary.json",
+        "bytes": 1068114,
+        "git_blob": "0adcd01e7c237205d593b707e66dd5d7bc785d2d"
+      }
+    ]
+  },
+  {
+    "repository": "Helsinki-NLP/opus-mt-ROMANCE-en",
+    "revision": "e9ca9975e3972afd80732f08ce01d3a1339f47f8",
+    "license": "apache-2.0",
+    "bytes": 315130973,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 2155,
+        "git_blob": "b6ab6ea576a616a1474217dfa4a364d38c527799"
+      },
+      {
+        "path": "config.json",
+        "bytes": 1366,
+        "git_blob": "d53a30938309af55bb3dc44e59034a3acfd620ba"
+      },
+      {
+        "path": "generation_config.json",
+        "bytes": 293,
+        "git_blob": "f07859fcab98712b231d115475990a962eebc851"
+      },
+      {
+        "path": "pytorch_model.bin",
+        "bytes": 312087009,
+        "sha256": "9d77bbbd43a214959e027ffc8713fbe31f8609d14827fba645f1361ca20a6f3a"
+      },
+      {
+        "path": "source.spm",
+        "bytes": 800087,
+        "git_blob": "9080d95ae1341be221ff48919ea4a362970ac9a0"
+      },
+      {
+        "path": "target.spm",
+        "bytes": 779494,
+        "git_blob": "090397efd72233e61e84abe704ff4d3146f451db"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 265,
+        "git_blob": "87cd76224ab570a3aadf39215a6344011b170e4e"
+      },
+      {
+        "path": "vocab.json",
+        "bytes": 1460304,
+        "git_blob": "da7a7e613f68cd0373521753d65267e3ae6c345f"
+      }
+    ]
+  },
+  {
+    "repository": "Helsinki-NLP/opus-mt-en-ROMANCE",
+    "revision": "f8f3a28e8b6272d0ccc0290b832f699e154ae431",
+    "license": "apache-2.0",
+    "bytes": 315126745,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 2259,
+        "git_blob": "d495bb785812934358a0edd760213c780af72927"
+      },
+      {
+        "path": "config.json",
+        "bytes": 1403,
+        "git_blob": "e2c7882d05248a3e47cfa69f3dc6d5cfd99a3c07"
+      },
+      {
+        "path": "generation_config.json",
+        "bytes": 293,
+        "git_blob": "f07859fcab98712b231d115475990a962eebc851"
+      },
+      {
+        "path": "pytorch_model.bin",
+        "bytes": 312087009,
+        "sha256": "e64d119b5cb4d2baad0e54176c36f9a9cf3190bd2876484a2638dadcc8b1855a"
+      },
+      {
+        "path": "source.spm",
+        "bytes": 779155,
+        "git_blob": "374d7ff9919fcec9babf8dc63d35fe160e45cdfa"
+      },
+      {
+        "path": "target.spm",
+        "bytes": 799001,
+        "git_blob": "a7a8f69a1d8d59cd6c3bd431844a474337946963"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 265,
+        "git_blob": "1bbe7c27420449a8cb00ee2a920ca5517844f18e"
+      },
+      {
+        "path": "vocab.json",
+        "bytes": 1457360,
+        "git_blob": "f2ae57869fb8faf924896c53b525b29b2f636178"
+      }
+    ]
+  },
+  {
+    "repository": "facebook/sam2.1-hiera-tiny",
+    "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+    "license": "apache-2.0",
+    "bytes": 155935207,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 19965,
+        "git_blob": "12b65bdbc03bb143004d17be09037c39c19d6c5e"
+      },
+      {
+        "path": "config.json",
+        "bytes": 5695,
+        "git_blob": "e8fa1e6d6d31299bba32d2f5759c2d156c8a6bd1"
+      },
+      {
+        "path": "model.safetensors",
+        "bytes": 155908064,
+        "sha256": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 683,
+        "git_blob": "8499e53cb79bf1786a890021550e6994b9808f39"
+      },
+      {
+        "path": "processor_config.json",
+        "bytes": 95,
+        "git_blob": "7556f607c3581a19f545de09d8b3fc98502b9f36"
+      },
+      {
+        "path": "video_preprocessor_config.json",
+        "bytes": 705,
+        "git_blob": "aceb9b5b612e726cea11ae4db21c0964629aac3a"
+      }
+    ]
+  },
+  {
+    "repository": "segmind/tiny-sd",
+    "revision": "cad0bd7495fa6c4bcca01b19a723dc91627fe84f",
+    "license": "creativeml-openrail-m",
+    "bytes": 1062110176,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 1512,
+        "git_blob": "47723de66d378bfb319a8f880f182f75a6692e6b"
+      },
+      {
+        "path": "model_index.json",
+        "bytes": 584,
+        "git_blob": "2e4ef72e7255fde4b11688a97e10f32c63d7e4f1"
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "bytes": 691,
+        "git_blob": "58c09c1f9552d43923bc5b091eab2c08f10cb0c2"
+      },
+      {
+        "path": "text_encoder/config.json",
+        "bytes": 722,
+        "git_blob": "d7ebd88e52a8a3918c9482b0f208d84a03bf0f7c"
+      },
+      {
+        "path": "text_encoder/pytorch_model.bin",
+        "bytes": 246187869,
+        "sha256": "f99d8915149c782551f7d14aae5ca0b6e76a6e94d30e5dc86a349b228fbf92ad"
+      },
+      {
+        "path": "tokenizer/merges.txt",
+        "bytes": 524619,
+        "git_blob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+      },
+      {
+        "path": "tokenizer/special_tokens_map.json",
+        "bytes": 472,
+        "git_blob": "2c2130b544c0c5a72d5d00da071ba130a9800fb2"
+      },
+      {
+        "path": "tokenizer/tokenizer_config.json",
+        "bytes": 737,
+        "git_blob": "2e8612a429492973fe60635b3f44a28b065cfac0"
+      },
+      {
+        "path": "tokenizer/vocab.json",
+        "bytes": 1059962,
+        "git_blob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+      },
+      {
+        "path": "unet/config.json",
+        "bytes": 755,
+        "git_blob": "98ffc6c7143ac70bec9519a3d15f2fb2d432f959"
+      },
+      {
+        "path": "unet/diffusion_pytorch_model.bin",
+        "bytes": 646923637,
+        "sha256": "c9b63e57cb1479c946c73bf5484bc1a823dbe565158ea0ee40015a18844d9f29"
+      },
+      {
+        "path": "vae/config.json",
+        "bytes": 759,
+        "git_blob": "44895ace6f42cff1b08a3e27de530348118c2ad9"
+      },
+      {
+        "path": "vae/diffusion_pytorch_model.bin",
+        "bytes": 167407857,
+        "sha256": "279228e5296858f5d330db506ff6a51fdcad0d69f87634b5e9133406110af9bf"
+      }
+    ]
+  },
+  {
+    "repository": "adefossez/HTDemucs",
+    "revision": "cbc8a9b1a87023b7fd74e7b3412e6321c0eab003",
+    "license": null,
+    "license_status": "Weight terms unconfirmed; verify publisher permission before use.",
+    "license_source": "https://huggingface.co/adefossez/HTDemucs",
+    "bytes": 84026108,
+    "files": [
+      {
+        "path": "955717e8.safetensors",
+        "bytes": 84025440,
+        "sha256": "d9fa14133cfcc034a6758923bb3a8ca9f8dfd0b582134643bbf83f72c17576dd"
+      },
+      {
+        "path": "README.md",
+        "bytes": 647,
+        "git_blob": "0c1beee7c19039f9d98c7a81f9efab8116e0f06a"
+      },
+      {
+        "path": "htdemucs.yaml",
+        "bytes": 21,
+        "git_blob": "0d5f2089fa3e1a0335d93de070f6802598cd4a4d"
+      }
+    ]
+  },
+  {
+    "repository": "myshell-ai/OpenVoiceV2",
+    "revision": "f36e7edfe1684461a8343844af60babc2efbb727",
+    "license": "mit",
+    "bytes": 131326699,
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 5371,
+        "git_blob": "75848c485475e0d9c9c145084a2d4f85bd74cf68"
+      },
+      {
+        "path": "converter/checkpoint.pth",
+        "bytes": 131320490,
+        "sha256": "9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e"
+      },
+      {
+        "path": "converter/config.json",
+        "bytes": 838,
+        "git_blob": "3e33566b0d976167bd5f15801ef7005d59143e2f"
+      }
+    ]
+  }
+]

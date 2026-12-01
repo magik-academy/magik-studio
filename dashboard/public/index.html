@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magik Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong class="brand">Magik Studio</strong>
+  <nav>
+    <a href="#setup" data-tab="setup">Setup</a>
+    <a href="#lessons" data-tab="lessons">Lessons</a>
+    <a href="#projects" data-tab="projects">My projects</a>
+    <a href="#playbook" data-tab="playbook">Playbook</a>
+  </nav>
+  <span id="version" class="muted"></span>
+</header>
+<main>
+  <section id="tab-setup">
+    <h1 id="setup-title">Setting up your studio</h1>
+    <div class="bar"><div id="setup-bar"></div></div>
+    <p id="setup-next" class="next"></p>
+    <ol id="setup-steps" class="steps"></ol>
+    <h2>Extra tools</h2>
+    <p class="muted">These download the first time a lesson needs them. Your agent tells you the size and asks first.</p>
+    <ul id="features" class="features"></ul>
+    <p id="pack-status" class="muted"></p>
+  </section>
+
+  <section id="tab-lessons" hidden>
+    <div class="lesson-layout">
+      <div>
+        <h1 id="lesson-title"></h1>
+        <video id="lesson-video" controls playsinline preload="metadata"></video>
+        <p id="lesson-novideo" class="muted" hidden>Unlock the course pack to watch here, or watch this lesson in your Whop course.</p>
+        <div class="say">
+          <span class="muted">Say this to your agent:</span>
+          <code id="lesson-say"></code>
+          <button id="copy-say">Copy</button>
+        </div>
+        <p id="lesson-needs" class="muted"></p>
+        <button id="stuck" class="secondary">I'm stuck on this lesson</button>
+      </div>
+      <ol id="lesson-list" class="lesson-list"></ol>
+    </div>
+  </section>
+
+  <section id="tab-projects" hidden>
+    <h1>My projects</h1>
+    <p class="muted">Every finished version is kept. Say "change ..." to your agent to make the next one.</p>
+    <div id="project-list"></div>
+  </section>
+
+  <section id="tab-playbook" hidden>
+    <h1>The 148-Point AI Video Editing Playbook</h1>
+    <input id="playbook-search" type="search" placeholder="Search, for example: captions, color, B-roll">
+    <div id="playbook"></div>
+  </section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
