@@ -10,7 +10,8 @@ Secrets never belong in this repo.
 
 ## Secrets (Dashboard)
 
-Open [Edge Function Secrets](https://supabase.com/dashboard/project/wmpcuqnoghjrxcdhvosi/functions/secrets)
+The only secret Marcos has to set is `WHOP_API_KEY`. Open
+[Edge Function Secrets](https://supabase.com/dashboard/project/wmpcuqnoghjrxcdhvosi/functions/secrets)
 and add:
 
 - `WHOP_API_KEY` — Account API key from [Whop Developer → Account API Keys](https://whop.com/dashboard/developer).
@@ -18,19 +19,20 @@ and add:
   (write `hwid` into membership metadata so the buyer can reset the machine in Whop Orders).
   If the dashboard lists `membership:update` instead of `member:manage`, grant that too.
   Copy the secret once when Whop shows it. Do not put it in the kit or this repo.
-- `TOKEN_SECRET` — a long random string (`openssl rand -hex 32`). Used to HMAC the
-  short-lived pack token. The function works without it, but later `/pack/latest`
-  calls cannot skip a Whop round trip.
+
+An optional `TOKEN_SECRET` is not required. If it is later added, the function HMACs a
+short-lived pack token so `/pack/latest` can skip a Whop round trip; without it, every
+call re-checks Whop, which is the default.
 
 Secrets are read immediately; you do not need to redeploy after setting them.
 
 ## Paid pack
 
-Build with `node paid-pack/build.mjs`, then upload `releases.json` and
-`magik-pack-<version>.tar.gz` to the private Storage bucket `magik-packs`.
-The current pack is about 58 MB. The Mindtech org is on the Supabase Free plan,
-which caps a single file at 50 MB, so the upload needs either a plan that allows
-a higher file size or a split pack.
+Build with `node paid-pack/build.mjs`. If the archive is over 30 MiB it is split into
+`magik-pack-<version>.tar.gz.partN` pieces (each under the 50 MB Supabase Free upload
+cap). Upload `releases.json` and every `.partN` to the private Storage bucket
+`magik-packs`. The license function returns a 15-minute signed URL for each part; the
+studio downloads them, concatenates, and verifies the sha256 of the reassembled archive.
 
 ## Reset a machine binding
 

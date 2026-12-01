@@ -2,7 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 // Magik Studio license function.
-// Secrets: WHOP_API_KEY (required for real keys), TOKEN_SECRET (optional HMAC for pack tokens).
+// The only required secret is WHOP_API_KEY. TOKEN_SECRET is optional; when unset the pack token is omitted
+// and /pack/latest still re-checks Whop (allowed by the spec).
 // Injected by Supabase: SUPABASE_URL, SUPABASE_SECRET_KEYS / SUPABASE_SERVICE_ROLE_KEY.
 
 const WHOP = "https://api.whop.com/api/v1";
@@ -288,7 +289,16 @@ async function check(
   return { membership, updatesUntil: row?.updates_until || updatesUntil, machineId };
 }
 
-type Release = { version: string; file: string; sha256: string; bytes: number; releasedAt: string; minStudio?: string };
+type PackPart = { file: string; sha256: string; bytes: number };
+type Release = {
+  version: string;
+  file: string;
+  sha256: string;
+  bytes: number;
+  releasedAt: string;
+  minStudio?: string;
+  parts?: PackPart[];
+};
 
 async function pickRelease(db: SupabaseClient, updatesUntil: string): Promise<{
   release: Release | null;
@@ -350,12 +360,23 @@ Deno.serve(async (req: Request) => {
       return fail("UPDATES_EXPIRED", { updatesUntil: result.updatesUntil });
     }
 
-    const url = await signedUrl(db, release.file);
+    const partSpecs: PackPart[] = Array.isArray(release.parts) && release.parts.length
+      ? release.parts
+      : [{ file: release.file, sha256: release.sha256, bytes: release.bytes }];
+    const parts = [];
+    for (const part of partSpecs) {
+      parts.push({
+        file: part.file,
+        sha256: part.sha256,
+        bytes: part.bytes,
+        url: await signedUrl(db, part.file),
+      });
+    }
     const token = await signToken({ mid: result.membership.id, hw: result.machineId, until: result.updatesUntil });
     return ok({
       updatesUntil: result.updatesUntil,
       token,
-      pack: { version: release.version, url, sha256: release.sha256, bytes: release.bytes },
+      pack: { version: release.version, sha256: release.sha256, bytes: release.bytes, parts },
     });
   } catch (error) {
     console.error(error);

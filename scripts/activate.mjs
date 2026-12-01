@@ -4,7 +4,7 @@
 //   node scripts/activate.mjs --status              ACTIVE <pack version> <updates until> | NOT_ACTIVE
 // Output codes for the activate skill: ACTIVATED, BOUND_TO_OTHER_MACHINE, INACTIVE, INVALID_KEY, NETWORK_ERROR.
 import {cpSync, existsSync, mkdirSync, renameSync, rmSync} from 'node:fs';
-import {config, download, p, readJson, run, sha256, writeJson} from './lib/common.mjs';
+import {concatFiles, config, download, p, readJson, run, sha256, writeJson} from './lib/common.mjs';
 import {machineId, machineLabel} from './lib/machine.mjs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -25,10 +25,27 @@ export async function callServer(path, body) {
   return {code: data.code || (res.ok ? 'OK' : 'NETWORK_ERROR'), ...data};
 }
 
-/** Download the pack archive from a short-lived signed URL, verify it and swap it into pack/ atomically. */
-export async function installPack({url, sha256: want, version}) {
+/** Download the pack (one file or several parts), verify the reassembled archive, and swap it into pack/ atomically. */
+export async function installPack(pack) {
+  if (!pack?.version) throw Error('PACK_UNAVAILABLE');
+  const {version, sha256: want, parts, url} = pack;
   const archive = p('.cache', `pack-${version}.tar.gz`);
-  await download(url, archive, {sha: want});
+  mkdirSync(p('.cache'), {recursive: true});
+  if (Array.isArray(parts) && parts.length) {
+    const partFiles = [];
+    for (const [i, part] of parts.entries()) {
+      if (!part?.url) throw Error('PACK_UNAVAILABLE');
+      const dest = p('.cache', part.file || `pack-${version}.part${i + 1}`);
+      await download(part.url, dest, {sha: part.sha256});
+      partFiles.push(dest);
+    }
+    await concatFiles(partFiles, archive);
+    for (const file of partFiles) rmSync(file, {force: true});
+  } else if (url) {
+    await download(url, archive, {sha: want});
+  } else {
+    throw Error('PACK_UNAVAILABLE');
+  }
   if (want && await sha256(archive) !== want) throw Error('PACK_CHECKSUM_MISMATCH');
   const staging = p('.cache', `pack-${version}`);
   rmSync(staging, {recursive: true, force: true}); mkdirSync(staging, {recursive: true});

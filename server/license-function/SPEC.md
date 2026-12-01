@@ -39,23 +39,26 @@ Logic:
    - different -> `BOUND_TO_OTHER_MACHINE` (buyer resets the key in Whop Orders, which clears it; support can also clear `metadata`).
 3. Update window: `updatesUntil = membership.created_at + 12 months` (store it in metadata on first activation so it never moves).
 4. Pick the newest pack release with `releasedAt <= updatesUntil` (from `releases.json` in the bucket).
-5. Return a signed URL valid for 15 minutes.
+5. Return a 15-minute signed URL for each pack part (and the sha256 of the reassembled archive).
 
-Response 200: `{code: "OK", updatesUntil, token, pack: {version, url, sha256, bytes}}`
+Response 200: `{code: "OK", updatesUntil, token, pack: {version, sha256, bytes, parts: [{file, url, sha256, bytes}]}}`.
+`token` is omitted when `TOKEN_SECRET` is not set; the client still re-checks Whop on every call.
 Errors (200 with code, so the client can show a plain message): `INVALID_KEY`, `INACTIVE`, `BOUND_TO_OTHER_MACHINE`, `RATE_LIMITED`.
 
-`token`: HMAC-SHA256 (secret `TOKEN_SECRET`) over `{membershipId, machineId, updatesUntil}`; lets later calls skip a Whop round trip when Whop is slow (still re-check Whop at least daily).
+`token` (optional): HMAC-SHA256 (secret `TOKEN_SECRET`) over `{membershipId, machineId, updatesUntil}`. Only issued when `TOKEN_SECRET` is set. Later calls still re-check Whop at least daily, and always when the token is absent.
 
 ### POST /api/v1/pack/latest
 Request: `{licenseKey, machineId, have, token}`
 - Same checks as activate (status + hwid must match; no new binding).
-- If a release newer than `have` exists inside the window -> `OK` + signed URL.
+- If a release newer than `have` exists inside the window -> `OK` + signed URLs for every part.
 - If the only newer releases are after `updatesUntil` -> `UPDATES_EXPIRED` + `updatesUntil` (the studio keeps working).
 - If `have` is current -> `OK` with the same version (client does nothing).
 
 ## Pack storage
-- Private bucket `magik-packs/`: `releases.json` + `magik-pack-<version>.tar.gz` (built by `paid-pack/build.mjs`, which prints the sha256).
-- `releases.json`: `[{version, file, sha256, bytes, releasedAt, minStudio}]`.
+- Private bucket `magik-packs/`: `releases.json` + `magik-pack-<version>.tar.gz.partN` (built by `paid-pack/build.mjs`).
+- Archives over 30 MiB are split so each object stays under the 50 MB Supabase Free upload cap.
+- `releases.json`: `[{version, file, sha256, bytes, releasedAt, minStudio, parts: [{file, sha256, bytes}]}]`.
+  `sha256` / `bytes` / `file` describe the complete reassembled archive; `parts` lists the objects in the bucket.
 
 ## Abuse controls
 - Rate limit per license key and per IP (e.g. 10 activations/hour).
@@ -67,4 +70,4 @@ Request: `{licenseKey, machineId, have, token}`
 2. Same key on Mac B / Windows PC -> BOUND_TO_OTHER_MACHINE. Reset in Whop -> Windows PC -> OK.
 3. Refund in sandbox -> pack/latest -> INACTIVE.
 4. Set created_at window in the past (test data) -> UPDATES_EXPIRED while the current pack keeps working.
-5. Signed URL expires after 15 minutes; checksum mismatch makes the client refuse the pack.
+5. Signed URLs expire after 15 minutes; the client concatenates the parts and refuses the pack if the reassembled sha256 does not match.

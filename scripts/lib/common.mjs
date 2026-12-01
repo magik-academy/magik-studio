@@ -63,6 +63,28 @@ export async function sha256(file) {
   return h.digest('hex');
 }
 
+/** Concatenate files in order into dest (used to reassemble a split pack archive). */
+export async function concatFiles(sources, dest) {
+  mkdirSync(dirname(dest), {recursive: true});
+  const tmp = `${dest}.tmp`;
+  await new Promise((resolve, reject) => {
+    const out = createWriteStream(tmp);
+    const fail = (error) => { out.destroy(); reject(error); };
+    out.on('error', fail);
+    const writeNext = (i) => {
+      if (i >= sources.length) { out.end(); return; }
+      const inp = createReadStream(sources[i]);
+      inp.on('error', fail);
+      inp.on('end', () => writeNext(i + 1));
+      inp.pipe(out, {end: false});
+    };
+    out.on('finish', resolve);
+    writeNext(0);
+  });
+  renameSync(tmp, dest);
+}
+
+
 /** Download with resume (HTTP Range) and up to 5 retries; verifies sha256 when given. */
 export async function download(url, dest, {sha, gitBlob, onProgress} = {}) {
   if (existsSync(dest) && await verified(dest, {sha, gitBlob})) return 'cached';
