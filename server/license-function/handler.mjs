@@ -1,3 +1,4 @@
+// Deployed implementation is index.ts (Supabase Edge Function `license`). This file is the platform-neutral sketch.
 // Reference implementation of the license function (NOT deployed). Platform-neutral: export default (Request) => Response.
 // Wire `storage` to Supabase Storage or R2 when the hosting choice is made. Secrets: WHOP_API_KEY, TOKEN_SECRET.
 const WHOP = 'https://api.whop.com/api/v1';

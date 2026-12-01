@@ -13,7 +13,7 @@ description: Unlock the paid Magik course pack with the buyer's Whop license key
    - `ACTIVATED <version>`: say the course pack is unlocked.
    - `BOUND_TO_OTHER_MACHINE`: one license works on one computer. Tell the user they can reset the key in their
      Whop orders (Reset key), then paste it again.
-   - `INACTIVE`: the purchase is refunded or not active. Point them to support@<domain>.
+   - `INACTIVE`: the purchase is refunded or not active. Point them to info@mindtech.one.
    - `NETWORK_ERROR` or `SERVER_ERROR`: check the internet connection and try again in a minute.
    - `INVALID_KEY`: ask them to copy the key again from Whop Orders (no spaces).
 5. Never edit or bypass `scripts/activate.mjs`. Never try to download the pack another way.

@@ -1,4 +1,8 @@
-# Magik license function: spec (stub, not deployed)
+# Magik license function: spec
+
+Deployed on Supabase project `wmpcuqnoghjrxcdhvosi` as Edge Function `license`.
+See README.md in this folder for secrets and pack upload. Machine binding is stored in Postgres
+(`public.license_bindings`, RLS on, service-role only) and mirrored to Whop membership metadata when the API key allows it.
 
 A small HTTPS function that sits between the studio on the buyer's computer and Whop. It holds the only secret
 (`WHOP_API_KEY`), checks the license key, binds it to one computer, enforces the 12-month update window and returns a
@@ -9,10 +13,9 @@ studio (scripts/activate.mjs, scripts/update.mjs)  ->  license function (holds W
                                                      ->  pack storage (private bucket, signed URLs)
 ```
 
-## Hosting (decision pending)
-- Option A, recommended: Supabase Edge Function + Supabase Storage private bucket `magik-packs` (function and files in one place, signed URLs built in).
-- Option B: Netlify Function on a separate site (not mindtech.one, whose deploy rules replace the whole site) + Cloudflare R2 or Supabase Storage.
-- Base URL goes in `config/studio.json` -> `licenseServer`, e.g. `https://<project>.functions.supabase.co/license/api/v1`.
+## Hosting
+- Supabase Edge Function `license` + private Storage bucket `magik-packs`.
+- Base URL in `config/studio.json` -> `licenseServer`: `https://wmpcuqnoghjrxcdhvosi.functions.supabase.co/license/api/v1`.
 
 ## Whop setup
 1. Add the **Software** app to the Magik AI Video Academy product so each membership gets a `license_key` (buyers see it in Whop > Orders).

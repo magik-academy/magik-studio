@@ -23,4 +23,4 @@ Ported from kit v1.1 (Platform notes, Setup instructions, install tests of 11/29
 - **Room-reverb removal**: its neural repair stack (DeepSpeed) is not qualified on Windows yet; the lesson falls back to the classic NARA-WPE pass.
 
 ## Still stuck
-Say "I'm stuck" or press **I'm stuck** on the lesson page. Support: support@<domain> or the Whop community.
+Say "I'm stuck" or press **I'm stuck** on the lesson page. Support: info@mindtech.one or the Whop community.
