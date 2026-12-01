@@ -38,8 +38,10 @@ Run `node scripts/setup.mjs`. Relay its progress lines in plain words every minu
 run it again. On success it prints `SETUP_OK`.
 
 ## 5. Personal settings
-If `settings/user.json` is missing, ask the user's first name and what they make videos about (optional), then write:
-`{"name": "...", "niche": "...", "createdAt": "<ISO date>"}`.
+If `settings/user.json` is missing, ask the user's first name, what they make videos about (optional) and one
+multiple-choice question: "Which fits you best? 1. General creator or business 2. Doctor's office or clinic 3. Med spa or
+aesthetics". Then write:
+`{"name": "...", "niche": "...", "segment": "general" | "practice-doctor" | "practice-medspa", "createdAt": "<ISO date>"}`.
 
 ## 6. Unlock the course pack
 Follow `skills/activate/SKILL.md`.
@@ -47,3 +49,5 @@ Follow `skills/activate/SKILL.md`.
 ## 7. Finish
 Run `node scripts/link.mjs`, open the printed address, and say only:
 "Setup complete. Your studio is open at <address>. Say **start lesson 1** when you're ready."
+If `segment` starts with `practice-`, say instead: "Setup complete. Your studio is open at <address>. Say **make my first
+practice video** when you're ready."

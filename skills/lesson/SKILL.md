@@ -1,6 +1,6 @@
 ---
 name: lesson
-description: Run a Magik AI Video Academy lesson. Use when the user says "start lesson N", "next lesson", "what's next", "lesson 3", or asks what to learn next.
+description: Run a Magik AI Video Academy lesson. Use when the user says "start lesson N", "next lesson", "what's next", "lesson 3", "make my first practice video", or asks what to learn next.
 ---
 
 # Run a lesson
@@ -13,4 +13,7 @@ description: Run a Magik AI Video Academy lesson. Use when the user says "start 
    "When you're ready, drop a video here and say: make my first Reel."
 5. When they do, follow `skills/edit/SKILL.md` and apply the lesson's `recipe` file (the lesson brief, in `pack/lessons/prompts/`).
    Lesson 11 has no recipe: help them pick a technique from `pack/playbook/playbook-148-en.md`.
+   First video for a practice: if the user says "make my first practice video", or starts lesson 1 while `settings/user.json`
+   `segment` starts with `practice-`, use `pack/lessons/prompts/P1 - Your first practice video.md` as the recipe instead
+   (fall back to lesson 1 if the pack has no such file), and mark lesson 01 done when its export is checked.
 6. When the export is checked, mark it done: `node scripts/lessons.mjs done <NN>`, and suggest the next lesson.

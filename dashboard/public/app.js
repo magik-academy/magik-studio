@@ -24,6 +24,7 @@ async function renderSetup() {
     ? `Setup stopped: ${esc(steps.setup.detail)}<br>Say <b>I'm stuck</b> to your agent.`
     : !complete ? 'Your agent is installing. You can leave this page open; it updates by itself.'
     : !s.pack ? 'Last step: unlock your course pack below.'
+    : s.segment?.startsWith('practice-') ? 'Next: say <b>make my first practice video</b> to your agent.'
     : 'Next: drop a video into the chat and say <b>start lesson 1</b>.';
   $('#setup-steps').innerHTML = SETUP_STEPS.map(k => {
     const st = steps[k]?.status || 'waiting';
@@ -33,6 +34,17 @@ async function renderSetup() {
   $('#pack-status').textContent = s.pack ? `Course pack ${s.pack.version}, license ending ${s.pack.keyHint}, updates until ${s.pack.updatesUntil?.slice(0, 10)}` : 'Course pack locked.';
   $('#activate').hidden = Boolean(s.pack) && !['waiting', 'installing', 'error'].includes(activationState);
   await renderActivation();
+  await renderFirstVideo(s);
+}
+
+// First video for practices: the five presets from the paid pack (pack/presets/practices/presets.json).
+async function renderFirstVideo(s) {
+  const box = $('#first-video');
+  const show = Boolean(s.pack) && s.segment?.startsWith('practice-');
+  box.hidden = !show; if (!show || box.dataset.ready) return;
+  const data = await api('/api/presets'); if (!data?.presets) { box.hidden = true; return; }
+  $('#preset-list').innerHTML = data.presets.sort((a, b) => a.order - b.order).map(x => `<li><b>${esc(x.title)}</b>${x.id === data.recommendedFirst ? ' <span class="muted">(recommended first)</span>' : ''}<br><span class="muted">${esc(x.purpose)} ${esc(x.length)}.</span></li>`).join('');
+  box.dataset.ready = '1';
 }
 
 // Activation: Sign in with Whop opens Whop in this tab; Whop sends the buyer back here with ?whop=<result>.

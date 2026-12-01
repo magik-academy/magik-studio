@@ -12,6 +12,7 @@ This public file only routes the request. The editing method is in the paid pack
    technique; the skill's own `references/` hold recipes A to E and the full edit. Read `settings/user.json` and `style/profile.json` first.
 3. If the lesson (lessons/lessons.json) or the technique needs a feature in `config/features.json`, check `node scripts/features.mjs status`. If it is missing, tell the
    user what it is and its size, ask, and run `node scripts/features.mjs install <feature>`.
+   If `settings/user.json` `segment` starts with `practice-`, or the user asks for a doctor, clinic or med spa video, also read `pack/presets/practices/README.md` and follow it.
 4. Create or resume `projects/YYYY-MM-DD_short-name/` (ask the name and the source path together if needed).
 5. When an export is checked, give the full path and the review link from
    `node scripts/link.mjs project <folder-name>`.

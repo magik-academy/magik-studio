@@ -84,6 +84,7 @@ function state() {
     pack: manifest ? {version: manifest.version, updatesUntil: license?.updatesUntil ?? null, keyHint: license?.keyHint ?? null} : null,
     features: Object.fromEntries(Object.entries(features).map(([id, f]) => [id, {title: f.title, installed: Boolean(installed[id]?.installed)}])),
     user: readJson(p('settings', 'user.json'), null)?.name ?? null,
+    segment: readJson(p('settings', 'user.json'), null)?.segment ?? 'general',
   };
 }
 function lessons() {
@@ -137,6 +138,7 @@ async function handle(req, res) {
   if (path === '/api/state') return json(res, 200, state());
   if (path === '/api/lessons') return json(res, 200, lessons());
   if (path === '/api/projects') return json(res, 200, projects());
+  if (path === '/api/presets') return json(res, 200, readJson(p('pack', 'presets', 'practices', 'presets.json'), null));
   if (path === '/api/playbook') {
     const file = p('pack', 'playbook', 'playbook-148-en.md');
     return existsSync(file) ? json(res, 200, {markdown: readFileSync(file, 'utf8')}) : json(res, 404, {error: 'locked'});
