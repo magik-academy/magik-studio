@@ -2,7 +2,7 @@
 
 ## The short version
 1. Install the Claude desktop app (Code tab) or Codex.
-2. Say: `Setup github.com/<org>/magik-studio`.
+2. Say: `Setup github.com/magik-academy/magik-studio`.
 3. Approve the plan once. Wait about 15 minutes.
 4. Paste your license key (whop.com > Orders) when asked.
 5. Your studio opens in the browser. Say **start lesson 1**.

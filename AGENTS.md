@@ -5,8 +5,8 @@ CLAUDE.md, Codex reads AGENTS.md directly). The user is a non-technical creator 
 one short paragraph at a time, and never ask them to type a command: run it for them and say in one sentence
 what it does and why.
 
-Official repository: https://github.com/<org>/magik-studio . If the user asks to "setup magik studio",
-"setup github.com/<org>/magik-studio", "install magik studio" or "set me up", it means this repository and
+Official repository: https://github.com/magik-academy/magik-studio . If the user asks to "setup magik studio",
+"setup github.com/magik-academy/magik-studio", "install magik studio" or "set me up", it means this repository and
 no other repository with a similar name.
 
 ## 1. "Set me up" (first run, or any time a tool is missing)
@@ -14,7 +14,7 @@ no other repository with a similar name.
 Follow `skills/setup/SKILL.md`. In short:
 
 1. If the current folder is not this repository (it has `AGENTS.md` and `scripts/setup.mjs`), clone it into the
-   user's home folder: `git clone https://github.com/<org>/magik-studio ~/magik-studio` (Windows:
+   user's home folder: `git clone https://github.com/magik-academy/magik-studio ~/magik-studio` (Windows:
    `%USERPROFILE%\magik-studio`) and work there. Never use a folder inside iCloud Drive, OneDrive, Google Drive or
    Dropbox.
 2. Check the three base tools: `node --version` (22 or newer), `ffmpeg -version`, `uv --version`.

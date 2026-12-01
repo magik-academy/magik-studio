@@ -8,7 +8,7 @@ Your AI agent edits your videos on your own computer. You approve and give notes
 Open **Claude Code** (the Code tab in the Claude desktop app) or **Codex**, and say:
 
 ```text
-Setup github.com/<org>/magik-studio
+Setup github.com/magik-academy/magik-studio
 ```
 
 Your agent downloads this folder, checks your computer, tells you what it will install and asks once.
@@ -19,7 +19,7 @@ The core install is about 2 GB and takes roughly 15 minutes. When it is done, it
 From a terminal, this does the same:
 
 ```text
-git clone https://github.com/<org>/magik-studio.git && cd magik-studio && claude "Set me up"
+git clone https://github.com/magik-academy/magik-studio.git && cd magik-studio && claude "Set me up"
 ```
 
 ## Requirements

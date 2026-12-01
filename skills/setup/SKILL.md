@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install Magik Studio on this computer. Use when the user says "setup magik studio", "setup github.com/<org>/magik-studio", "install magik studio", "set me up", or when a command fails because ffmpeg, node, uv or a studio model is missing.
+description: Install Magik Studio on this computer. Use when the user says "setup magik studio", "setup github.com/magik-academy/magik-studio", "install magik studio", "set me up", or when a command fails because ffmpeg, node, uv or a studio model is missing.
 ---
 
 # Set up Magik Studio
@@ -9,7 +9,7 @@ The user is not technical. Do the work, explain each install in one sentence, as
 
 ## 1. Folder
 If the current folder has `AGENTS.md` and `scripts/setup.mjs`, use it. Otherwise clone
-`https://github.com/<org>/magik-studio` into the home folder (`~/magik-studio` or `%USERPROFILE%\magik-studio`).
+`https://github.com/magik-academy/magik-studio` into the home folder (`~/magik-studio` or `%USERPROFILE%\magik-studio`).
 If the folder is inside iCloud Drive, OneDrive, Google Drive or Dropbox, stop and move it to the home folder first.
 
 ## 2. Plan before writing anything
