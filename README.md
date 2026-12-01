@@ -12,14 +12,16 @@ Setup github.com/magik-academy/magik-studio
 ```
 
 Your agent downloads this folder, checks your computer, tells you what it will install and asks once.
-The core install is about 2 GB and takes roughly 15 minutes. When it is done, it asks for your
-**license key** (shown in your Whop orders) and opens your studio at a local address such as
-`http://localhost:4700/`.
+The core install is about 2 GB and takes roughly 15 minutes. When it is done, a Whop page opens: click
+**Authorize** (Sign in with Whop) to unlock your course pack, and your studio opens at a local address such as
+`http://localhost:4700/`. You can also use the **license key** shown in your Whop orders instead.
 
-From a terminal, this does the same:
+From a terminal, this does the same (macOS, or Windows PowerShell):
 
 ```text
-git clone https://github.com/magik-academy/magik-studio.git && cd magik-studio && claude "Set me up"
+git clone https://github.com/magik-academy/magik-studio.git
+cd magik-studio
+claude "Set me up"
 ```
 
 ## Requirements
@@ -48,7 +50,7 @@ time a lesson or an edit needs them. Your agent tells you the size and asks firs
 
 The installer, the local engine and the studio dashboard. The course content (the editing playbook,
 the editing skill, presets, practice footage and lesson videos) is the paid pack: it is downloaded
-after your license key is checked and is never stored in this repository.
+after your purchase is checked (Sign in with Whop or license key) and is never stored in this repository.
 
 Your videos, settings and the paid pack stay on your computer and are never committed.
 

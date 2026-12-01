@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Unlock the paid course pack.
+//   node scripts/activate.mjs --whop [--no-open]    Sign in with Whop in the browser (waits up to 10 minutes), then install pack/
 //   node scripts/activate.mjs --key <LICENSE_KEY>   check the key with the Magik license server, download and install pack/
 //   node scripts/activate.mjs --status              ACTIVE <pack version> <updates until> | NOT_ACTIVE
-// Output codes for the activate skill: ACTIVATED, BOUND_TO_OTHER_MACHINE, INACTIVE, INVALID_KEY, NETWORK_ERROR.
+// Output codes for the activate skill: ACTIVATED, BOUND_TO_OTHER_MACHINE, INACTIVE, INVALID_KEY, NETWORK_ERROR,
+// and for --whop also NO_PURCHASE, DENIED, SIGN_IN_FAILED, EXPIRED.
 import {cpSync, existsSync, mkdirSync, renameSync, rmSync} from 'node:fs';
 import {concatFiles, config, download, p, readJson, run, sha256, writeJson, WIN} from './lib/common.mjs';
 import {machineId, machineLabel} from './lib/machine.mjs';
@@ -66,19 +68,63 @@ export async function installPack(pack) {
   rmSync(archive, {force: true});
 }
 
+/** Check a license key, save it, and install the pack. Returns {code, version?, updatesUntil?}. */
+export async function activateWithKey(rawKey) {
+  const key = String(rawKey || '').trim();
+  if (!key) return {code: 'INVALID_KEY'};
+  const answer = await callServer('/activate', {licenseKey: key, machineId: machineId(), machineLabel: machineLabel(),
+    studioVersion: cfg.studioVersion, os: process.platform});
+  if (answer.code !== 'OK') return {code: answer.code, message: answer.message};
+  writeJson(licenseFile, {licenseKey: key, keyHint: key.slice(-4), activatedAt: new Date().toISOString(),
+    updatesUntil: answer.updatesUntil, token: answer.token});
+  await installPack(answer.pack);
+  return {code: 'OK', version: answer.pack.version, updatesUntil: answer.updatesUntil};
+}
+
+/** Sign in with Whop, step 1: ask the license server for a sign-in session. */
+export const whopStart = (returnPort = null) => callServer('/oauth/start', {machineId: machineId(), returnPort});
+
+/** Sign in with Whop, step 2: wait until the buyer approves in the browser. Resolves {code, licenseKey?}. */
+export async function whopWait(session, {timeoutMs = 10 * 60 * 1000, everyMs = 2000} = {}) {
+  const until = Date.now() + timeoutMs;
+  let networkErrors = 0;
+  while (Date.now() < until) {
+    const r = await callServer('/oauth/poll', {sessionId: session.sessionId, pollSecret: session.pollSecret});
+    if (r.code === 'OK' && r.licenseKey) return r;
+    if (r.code === 'NETWORK_ERROR' || r.code === 'SERVER_ERROR') { if (++networkErrors > 15) return r; }
+    else if (r.code !== 'PENDING') return r;
+    await new Promise(ok => setTimeout(ok, everyMs));
+  }
+  return {code: 'EXPIRED'};
+}
+
+/** Open a URL in the default browser without a shell (URLs contain &). */
+export function openBrowser(url) {
+  if (WIN) return run('rundll32', ['url.dll,FileProtocolHandler', url]).ok;
+  if (process.platform === 'darwin') return run('open', [url]).ok;
+  return run('xdg-open', [url]).ok;
+}
+
 if (isMain) try {
   if (args.includes('--status')) {
     const lic = readJson(licenseFile), manifest = readJson(p('pack', 'manifest.json'));
     console.log(lic && manifest ? `ACTIVE ${manifest.version} ${lic.updatesUntil}` : 'NOT_ACTIVE');
+  } else if (args.includes('--whop')) {
+    const session = await whopStart();
+    if (session.code !== 'OK') { console.log(session.code); process.exit(1); }
+    const opened = !args.includes('--no-open') && openBrowser(session.authorizeUrl);
+    console.log(`${opened ? 'OPENED' : 'OPEN_THIS_LINK'} ${session.authorizeUrl}`);
+    console.log('WAITING for the buyer to click Authorize on Whop...');
+    const result = await whopWait(session);
+    if (result.code !== 'OK') { console.log(result.code); process.exit(1); }
+    const done = await activateWithKey(result.licenseKey);
+    if (done.code !== 'OK') { console.log(done.code + (done.message ? `: ${done.message}` : '')); process.exit(1); }
+    console.log(`ACTIVATED ${done.version} (updates until ${done.updatesUntil})`);
   } else {
     const key = args[args.indexOf('--key') + 1];
-    if (!args.includes('--key') || !key) throw Error('Usage: node scripts/activate.mjs --key <LICENSE_KEY>');
-    const answer = await callServer('/activate', {licenseKey: key.trim(), machineId: machineId(), machineLabel: machineLabel(),
-      studioVersion: cfg.studioVersion, os: process.platform});
-    if (answer.code !== 'OK') { console.log(answer.code + (answer.message ? `: ${answer.message}` : '')); process.exit(1); }
-    writeJson(licenseFile, {licenseKey: key.trim(), keyHint: key.trim().slice(-4), activatedAt: new Date().toISOString(),
-      updatesUntil: answer.updatesUntil, token: answer.token});
-    await installPack(answer.pack);
-    console.log(`ACTIVATED ${answer.pack.version} (updates until ${answer.updatesUntil})`);
+    if (!args.includes('--key') || !key) throw Error('Usage: node scripts/activate.mjs --whop | --key <LICENSE_KEY> | --status');
+    const done = await activateWithKey(key);
+    if (done.code !== 'OK') { console.log(done.code + (done.message ? `: ${done.message}` : '')); process.exit(1); }
+    console.log(`ACTIVATED ${done.version} (updates until ${done.updatesUntil})`);
   }
 } catch (error) { console.error(error.message); process.exitCode = 1; }

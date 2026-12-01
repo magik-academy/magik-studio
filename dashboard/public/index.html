@@ -22,6 +22,18 @@
     <h1 id="setup-title">Setting up your studio</h1>
     <div class="bar"><div id="setup-bar"></div></div>
     <p id="setup-next" class="next"></p>
+    <div id="activate" class="activate" hidden>
+      <h2>Unlock your course pack</h2>
+      <p>Sign in with the Whop account you used to buy Magik Studio. It takes one click.</p>
+      <button id="whop-signin">Sign in with Whop</button>
+      <p id="activate-msg" class="next" hidden></p>
+      <details id="key-fallback">
+        <summary>Use a license key instead</summary>
+        <p class="muted">Find it on whop.com under Orders, on your Magik Studio purchase.</p>
+        <input id="license-key" type="text" autocomplete="off" spellcheck="false" placeholder="License key">
+        <button id="key-activate" class="secondary">Activate</button>
+      </details>
+    </div>
     <ol id="setup-steps" class="steps"></ol>
     <h2>Extra tools</h2>
     <p class="muted">These download the first time a lesson needs them. Your agent tells you the size and asks first.</p>

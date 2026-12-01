@@ -30,3 +30,8 @@ button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
 #playbook-search{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;font-size:15px}
 #playbook{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;white-space:pre-wrap;line-height:1.5}
 @media (max-width:800px){.lesson-layout{grid-template-columns:1fr}}
+.activate { border: 1px solid #ddd; border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+.activate h2 { margin-top: 0; }
+.activate input { padding: 8px; width: 320px; max-width: 100%; margin-right: 8px; }
+.activate details { margin-top: 12px; }
+.error { color: #b00020; }

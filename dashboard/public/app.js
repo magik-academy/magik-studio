@@ -23,15 +23,49 @@ async function renderSetup() {
   $('#setup-next').innerHTML = steps.setup?.status === 'failed'
     ? `Setup stopped: ${esc(steps.setup.detail)}<br>Say <b>I'm stuck</b> to your agent.`
     : !complete ? 'Your agent is installing. You can leave this page open; it updates by itself.'
-    : !s.pack ? 'Last step: paste your license key (Whop, Orders) into the chat with your agent.'
+    : !s.pack ? 'Last step: unlock your course pack below.'
     : 'Next: drop a video into the chat and say <b>start lesson 1</b>.';
   $('#setup-steps').innerHTML = SETUP_STEPS.map(k => {
     const st = steps[k]?.status || 'waiting';
     return `<li><span>${esc(LABELS[k] || k)}</span><span class="${st}">${esc(st === 'running' ? steps[k].detail || 'working' : st)}</span></li>`;
   }).join('');
   $('#features').innerHTML = Object.values(s.features).map(f => `<li><span>${esc(f.title)}</span><span class="${f.installed ? 'done' : 'muted'}">${f.installed ? 'installed' : 'on first use'}</span></li>`).join('');
-  $('#pack-status').textContent = s.pack ? `Course pack ${s.pack.version}, license ending ${s.pack.keyHint}, updates until ${s.pack.updatesUntil?.slice(0, 10)}` : 'Course pack locked: activate it with your license key.';
+  $('#pack-status').textContent = s.pack ? `Course pack ${s.pack.version}, license ending ${s.pack.keyHint}, updates until ${s.pack.updatesUntil?.slice(0, 10)}` : 'Course pack locked.';
+  $('#activate').hidden = Boolean(s.pack) && !['waiting', 'installing', 'error'].includes(activationState);
+  await renderActivation();
 }
+
+// Activation: Sign in with Whop opens Whop in this tab; Whop sends the buyer back here with ?whop=<result>.
+let activationState = 'idle';
+async function renderActivation() {
+  const a = await api('/api/activate/status'); if (!a) return;
+  activationState = a.state;
+  const msg = $('#activate-msg');
+  const busy = a.state === 'waiting' || a.state === 'installing';
+  $('#whop-signin').disabled = busy; $('#key-activate').disabled = busy;
+  if (a.state === 'idle') {
+    const back = new URLSearchParams(location.search).get('whop');
+    msg.hidden = !back || back === 'ok';
+    if (back && back !== 'ok') msg.textContent = back === 'no_purchase'
+      ? 'We could not find a Magik Studio purchase on that Whop account. Sign in with the account you bought with, or use your license key.'
+      : 'Whop sign-in did not finish. Try again, or use your license key.';
+    return;
+  }
+  msg.hidden = false;
+  msg.textContent = a.message || '';
+  msg.className = a.state === 'error' ? 'next error' : 'next';
+}
+$('#whop-signin').onclick = async () => {
+  const r = await fetch('/api/activate/whop', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'}).then(x => x.json()).catch(() => null);
+  if (r?.authorizeUrl) location.href = r.authorizeUrl;
+  else renderActivation();
+};
+$('#key-activate').onclick = async () => {
+  const key = $('#license-key').value.trim(); if (!key) return;
+  await fetch('/api/activate/key', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({key})});
+  $('#license-key').value = '';
+  renderActivation();
+};
 
 async function renderLessons(id) {
   lessonsCache = await api('/api/lessons') || [];

@@ -54,6 +54,29 @@ Request: `{licenseKey, machineId, have, token}`
 - If the only newer releases are after `updatesUntil` -> `UPDATES_EXPIRED` + `updatesUntil` (the studio keeps working).
 - If `have` is current -> `OK` with the same version (client does nothing).
 
+### Sign in with Whop (OAuth 2.1 + PKCE)
+Whop OAuth app `app_OxnelZXU5n7RNK` ("Magik Studio", hidden, public client, owned by biz_qxG0mkUx2zpmxS).
+Registered redirect URI (exact match): `https://wmpcuqnoghjrxcdhvosi.functions.supabase.co/license/api/v1/oauth/callback`.
+Scope: `openid` only. No client secret (public client); the PKCE verifier never leaves this function.
+
+1. `POST /oauth/start {machineId, returnPort?}` -> `{code: OK, sessionId, pollSecret, authorizeUrl, expiresInSeconds}`.
+   Session row in `license_oauth_sessions` (15 min). 20 starts per IP per hour.
+2. The studio opens `authorizeUrl` (api.whop.com/oauth/authorize). Whop redirects to `GET /oauth/callback?code&state`.
+   The function exchanges the code at `/oauth/token`, reads `sub` from `/oauth/userinfo`, revokes the refresh token,
+   and lists memberships with our `WHOP_API_KEY`: `GET /memberships?account_id&user_id&product_id`. A valid
+   membership's `license_key` is parked on the session. With `returnPort` the browser is sent to
+   `http://localhost:<port>/?whop=ok|no_purchase|denied|error`; otherwise a plain-text page says to close the tab.
+3. `POST /oauth/poll {sessionId, pollSecret}` -> `PENDING` | `OK {licenseKey}` (once, then the key is erased) |
+   `NO_PURCHASE` | `DENIED` | `SIGN_IN_FAILED` | `EXPIRED`.
+4. The studio then calls `/activate` with that license key, so binding, update window and pack delivery are unchanged
+   and the paste-key path keeps working.
+
+## Purchases webhook (function `whop-webhook`)
+`POST https://wmpcuqnoghjrxcdhvosi.functions.supabase.co/whop-webhook` records `payment.*` events in
+`public.whop_purchases` (payment, membership, user, email, product, plan, amount, status, checkout metadata such as
+utm/fbclid/fbp/fbc). With `WHOP_WEBHOOK_SECRET` set the Standard Webhooks signature is required; without it the
+payment is re-read from the Whop API and only that copy is stored. It never fulfils orders and never fires ad pixels.
+
 ## Pack storage
 - Private bucket `magik-packs/`: `releases.json` + `magik-pack-<version>.tar.gz.partN` (built by `paid-pack/build.mjs`).
 - Archives over 30 MiB are split so each object stays under the 50 MB Supabase Free upload cap.

@@ -7,6 +7,7 @@ import {createServer} from 'node:http';
 import {extname, join, relative, resolve, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {config, p, readJson, writeJson, WIN} from '../scripts/lib/common.mjs';
+import {activateWithKey, whopStart, whopWait} from '../scripts/activate.mjs';
 
 const PUBLIC = p('dashboard', 'public');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -35,6 +36,41 @@ function stream(req, res, file) {
   }
   res.writeHead(200, {'content-type': type, 'content-length': size, 'accept-ranges': 'bytes'});
   createReadStream(file).pipe(res);
+}
+
+// Activation from the dashboard: Sign in with Whop (primary) or a pasted license key (fallback).
+// One job at a time; the page polls GET /api/activate/status.
+let activation = {state: 'idle'};
+const ACTIVATION_MESSAGES = {
+  OK: 'Your course pack is unlocked.',
+  NO_PURCHASE: 'We could not find a Magik Studio purchase on that Whop account. Sign in with the account you bought with, or use your license key.',
+  DENIED: 'Sign-in was canceled. Try again when you are ready.',
+  EXPIRED: 'The sign-in took too long. Click Sign in with Whop again.',
+  SIGN_IN_FAILED: 'Whop sign-in did not finish. Try again, or use your license key.',
+  BOUND_TO_OTHER_MACHINE: 'This license is already used on another computer. Reset the key in your Whop orders, then try again.',
+  INACTIVE: 'This purchase is refunded or not active. Write to support if this looks wrong.',
+  INVALID_KEY: 'That license key was not found. Copy it again from your Whop orders.',
+  RATE_LIMITED: 'Too many tries. Wait a few minutes and try again.',
+  NETWORK_ERROR: 'Could not reach the license server. Check your internet connection and try again.',
+  SERVER_ERROR: 'The license server had a problem. Try again in a minute.',
+};
+function finishActivation(result) {
+  activation = {state: result.code === 'OK' ? 'done' : 'error', code: result.code,
+    message: ACTIVATION_MESSAGES[result.code] || result.message || result.code, version: result.version ?? null};
+}
+async function runKeyActivation(key) {
+  activation = {state: 'installing', message: 'Checking your license and downloading the course pack...'};
+  try { finishActivation(await activateWithKey(key)); }
+  catch (e) { activation = {state: 'error', code: 'INSTALL_FAILED', message: `The course pack did not install: ${e.message}`}; }
+}
+async function runWhopActivation(session) {
+  const result = await whopWait(session);
+  if (result.code !== 'OK') return finishActivation(result);
+  await runKeyActivation(result.licenseKey);
+}
+async function readBody(req) {
+  let body = ''; for await (const chunk of req) { body += chunk; if (body.length > 20000) break; }
+  try { return JSON.parse(body || '{}'); } catch { return {}; }
 }
 
 function state() {
@@ -79,8 +115,24 @@ async function handle(req, res) {
         where: String(note.where || ''), text: String(note.text || '').slice(0, 4000)}) + '\n');
       return json(res, 200, {ok: true});
     }
+    if (path === '/api/activate/whop') {
+      if (['waiting', 'installing'].includes(activation.state)) return json(res, 409, {error: 'busy', activation});
+      const session = await whopStart(req.socket.localPort);
+      if (session.code !== 'OK') { finishActivation(session); return json(res, 200, {activation}); }
+      activation = {state: 'waiting', message: 'Waiting for you to click Authorize on the Whop page...'};
+      runWhopActivation(session).catch(e => { activation = {state: 'error', code: 'INSTALL_FAILED', message: e.message}; });
+      return json(res, 200, {authorizeUrl: session.authorizeUrl, activation});
+    }
+    if (path === '/api/activate/key') {
+      if (['waiting', 'installing'].includes(activation.state)) return json(res, 409, {error: 'busy', activation});
+      const {key} = await readBody(req);
+      if (!key || typeof key !== 'string') return json(res, 400, {error: 'missing key'});
+      runKeyActivation(key);
+      return json(res, 200, {activation});
+    }
     return json(res, 404, {error: 'not found'});
   }
+  if (path === '/api/activate/status') return json(res, 200, activation);
   if (path === '/api/whoami') return json(res, 200, {app: 'magik-studio', version: config().studioVersion, root: p()});
   if (path === '/api/state') return json(res, 200, state());
   if (path === '/api/lessons') return json(res, 200, lessons());

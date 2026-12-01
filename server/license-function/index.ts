@@ -20,6 +20,15 @@ const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const MACHINE_ID_RE = /^[a-f0-9]{64}$/;
 
+// Sign in with Whop (OAuth 2.1 + PKCE, public client). The PKCE verifier stays on this server; the buyer's computer only
+// gets a session id + poll secret, and receives its own license key once Whop confirms the purchase.
+const WHOP_OAUTH = "https://api.whop.com/oauth";
+const OAUTH_CLIENT_ID = Deno.env.get("WHOP_OAUTH_CLIENT_ID") ?? "app_OxnelZXU5n7RNK";
+const OAUTH_REDIRECT_URI = Deno.env.get("WHOP_OAUTH_REDIRECT_URI") ??
+  "https://wmpcuqnoghjrxcdhvosi.functions.supabase.co/license/api/v1/oauth/callback";
+const OAUTH_SESSION_MS = 15 * 60 * 1000;
+const OAUTH_START_LIMIT = 20;
+
 const cors: Record<string, string> = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "content-type, authorization, apikey",
@@ -55,6 +64,16 @@ function admin(): SupabaseClient {
 async function sha256Hex(value: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function randomToken(bytes = 32): string {
+  const raw = crypto.getRandomValues(new Uint8Array(bytes));
+  return btoa(String.fromCharCode(...raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function pkceChallenge(verifier: string): Promise<string> {
+  const buf = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  return btoa(String.fromCharCode(...buf)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function addMonths(iso: string, n: number): string {
@@ -319,11 +338,224 @@ async function signedUrl(db: SupabaseClient, file: string): Promise<string> {
   return data.signedUrl;
 }
 
+
+// ---------- Sign in with Whop ----------
+
+type OAuthSession = {
+  id: string;
+  poll_secret_hash: string;
+  state: string;
+  code_verifier: string;
+  return_port: number | null;
+  status: string;
+  license_key: string | null;
+  expires_at: string;
+};
+
+const text = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+
+async function ipLimited(db: SupabaseClient, ip: string): Promise<boolean> {
+  const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
+  const limitKey = await sha256Hex(`oauth-ip:${ip}`);
+  const { count, error } = await db
+    .from("license_rate_limits")
+    .select("*", { count: "exact", head: true })
+    .eq("limit_key", limitKey)
+    .gte("created_at", since);
+  if (error) throw error;
+  if ((count ?? 0) >= OAUTH_START_LIMIT) return true;
+  const { error: insertError } = await db.from("license_rate_limits").insert({ limit_key: limitKey });
+  if (insertError) throw insertError;
+  return false;
+}
+
+async function oauthStart(db: SupabaseClient, body: Record<string, unknown>, ip: string): Promise<Response> {
+  const machineId = typeof body.machineId === "string" ? body.machineId.trim() : "";
+  if (!MACHINE_ID_RE.test(machineId)) return fail("INVALID_REQUEST");
+  const port = Number(body.returnPort);
+  const returnPort = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : null;
+  if (await ipLimited(db, ip)) return fail("RATE_LIMITED");
+  await db.from("license_oauth_sessions").delete().lt("expires_at", new Date().toISOString());
+
+  const id = randomToken(24);
+  const pollSecret = randomToken(32);
+  const state = randomToken(24);
+  const nonce = randomToken(16);
+  const codeVerifier = randomToken(48);
+  const { error } = await db.from("license_oauth_sessions").insert({
+    id,
+    poll_secret_hash: await sha256Hex(pollSecret),
+    state,
+    code_verifier: codeVerifier,
+    machine_id: machineId,
+    return_port: returnPort,
+    status: "pending",
+    expires_at: new Date(Date.now() + OAUTH_SESSION_MS).toISOString(),
+  });
+  if (error) throw error;
+
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: OAUTH_CLIENT_ID,
+    redirect_uri: OAUTH_REDIRECT_URI,
+    scope: "openid",
+    state,
+    nonce,
+    code_challenge: await pkceChallenge(codeVerifier),
+    code_challenge_method: "S256",
+  });
+  return ok({ sessionId: id, pollSecret, authorizeUrl: `${WHOP_OAUTH}/authorize?${params}`, expiresInSeconds: OAUTH_SESSION_MS / 1000 });
+}
+
+// Finds the buyer's valid Magik Studio membership with our account key.
+async function findMembership(userId: string): Promise<{ id: string; license_key?: string | null } | null> {
+  for (const product of ALLOWED_PRODUCTS) {
+    const q = new URLSearchParams({ account_id: ALLOWED_ACCOUNT, user_id: userId, product_id: product, first: "50" });
+    const got = await whop(`/memberships?${q}`);
+    if (got.status !== 200) throw new Error(`whop list memberships status ${got.status}`);
+    const data = ((got.body as { data?: unknown[] })?.data ?? []) as Array<Record<string, unknown>>;
+    const hit = data.find((m) =>
+      VALID_STATUSES.has(String(m.status)) &&
+      (!m.product_id || ALLOWED_PRODUCTS.includes(String(m.product_id))) &&
+      typeof m.license_key === "string" && m.license_key
+    );
+    if (hit) return { id: String(hit.id), license_key: String(hit.license_key) };
+  }
+  return null;
+}
+
+function finish(session: OAuthSession | null, result: string, message: string): Response {
+  if (session?.return_port) {
+    return new Response(null, {
+      status: 302,
+      headers: { location: `http://localhost:${session.return_port}/?whop=${encodeURIComponent(result)}`, "cache-control": "no-store" },
+    });
+  }
+  return text(message);
+}
+
+async function oauthCallback(db: SupabaseClient, url: URL): Promise<Response> {
+  const state = url.searchParams.get("state") ?? "";
+  const code = url.searchParams.get("code") ?? "";
+  const oauthError = url.searchParams.get("error");
+  if (!state) return text("Magik Studio: this sign-in link is incomplete. Go back to Magik Studio and click Sign in with Whop again.", 400);
+
+  const { data, error } = await db.from("license_oauth_sessions").select("*").eq("state", state).maybeSingle();
+  if (error) throw error;
+  const session = (data ?? null) as OAuthSession | null;
+  if (!session || session.status !== "pending" || session.expires_at < new Date().toISOString()) {
+    return text("Magik Studio: this sign-in link expired. Go back to Magik Studio and click Sign in with Whop again.", 400);
+  }
+  const setStatus = async (status: string, extra: Record<string, unknown> = {}) => {
+    const { error: e } = await db.from("license_oauth_sessions").update({ status, ...extra }).eq("id", session.id);
+    if (e) throw e;
+  };
+
+  if (oauthError || !code) {
+    await setStatus("denied");
+    return finish(session, "denied", "Magik Studio: sign-in was canceled. You can close this tab and try again in Magik Studio.");
+  }
+
+  const tokenRes = await fetch(`${WHOP_OAUTH}/token`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: OAUTH_REDIRECT_URI,
+      client_id: OAUTH_CLIENT_ID,
+      code_verifier: session.code_verifier,
+    }),
+  });
+  const tokens = await tokenRes.json().catch(() => ({})) as Record<string, string>;
+  if (!tokenRes.ok || !tokens.access_token) {
+    console.error("oauth token exchange failed", tokenRes.status, tokens.error ?? "");
+    await setStatus("error", { error: `token ${tokenRes.status} ${tokens.error ?? ""}`.slice(0, 200) });
+    return finish(session, "error", "Magik Studio: Whop sign-in failed. Close this tab and try again, or use your license key.");
+  }
+
+  try {
+    const infoRes = await fetch(`${WHOP_OAUTH}/userinfo`, { headers: { authorization: `Bearer ${tokens.access_token}` } });
+    const info = await infoRes.json().catch(() => ({})) as Record<string, string>;
+    const userId = typeof info.sub === "string" ? info.sub : "";
+    if (!infoRes.ok || !userId) throw new Error(`userinfo ${infoRes.status}`);
+    const membership = await findMembership(userId);
+    if (!membership) {
+      await setStatus("no_purchase", { whop_user_id: userId });
+      return finish(session, "no_purchase",
+        "Magik Studio: we could not find a Magik Studio purchase on this Whop account. Sign in with the account you bought with, or use your license key from Whop > Orders.");
+    }
+    await setStatus("ready", { whop_user_id: userId, membership_id: membership.id, license_key: membership.license_key });
+    return finish(session, "ok", "Magik Studio is unlocked. You can close this tab and go back to Magik Studio.");
+  } catch (e) {
+    console.error("oauth callback failed", e instanceof Error ? e.message : e);
+    await setStatus("error", { error: String(e instanceof Error ? e.message : e).slice(0, 200) });
+    return finish(session, "error", "Magik Studio: something went wrong. Close this tab and try again, or use your license key.");
+  } finally {
+    if (tokens.refresh_token) {
+      fetch(`${WHOP_OAUTH}/revoke`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: tokens.refresh_token, client_id: OAUTH_CLIENT_ID }),
+      }).catch(() => {});
+    }
+  }
+}
+
+async function oauthPoll(db: SupabaseClient, body: Record<string, unknown>): Promise<Response> {
+  const id = typeof body.sessionId === "string" ? body.sessionId : "";
+  const pollSecret = typeof body.pollSecret === "string" ? body.pollSecret : "";
+  if (!id || !pollSecret) return fail("INVALID_REQUEST");
+  const { data, error } = await db.from("license_oauth_sessions").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  const session = (data ?? null) as OAuthSession | null;
+  if (!session || session.poll_secret_hash !== await sha256Hex(pollSecret)) return fail("EXPIRED");
+  if (session.status === "pending") {
+    return session.expires_at < new Date().toISOString() ? fail("EXPIRED") : fail("PENDING");
+  }
+  if (session.status === "ready" && session.license_key) {
+    // Hand the key over exactly once, then forget it.
+    const { data: claimed, error: claimError } = await db
+      .from("license_oauth_sessions")
+      .update({ status: "delivered", license_key: null })
+      .eq("id", id)
+      .eq("status", "ready")
+      .select("id")
+      .maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimed) return fail("EXPIRED");
+    return ok({ licenseKey: session.license_key });
+  }
+  const map: Record<string, string> = { no_purchase: "NO_PURCHASE", denied: "DENIED", error: "SIGN_IN_FAILED" };
+  return fail(map[session.status] ?? "EXPIRED");
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return new Response("Not found", { status: 404, headers: cors });
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "");
 
-  const path = new URL(req.url).pathname.replace(/\/+$/, "");
+  if (req.method === "GET" && path.endsWith("/oauth/callback")) {
+    try {
+      return await oauthCallback(admin(), url);
+    } catch (error) {
+      console.error(error);
+      return text("Magik Studio: something went wrong. Close this tab and try again, or use your license key.", 500);
+    }
+  }
+  if (req.method !== "POST") return new Response("Not found", { status: 404, headers: cors });
+  if (path.endsWith("/oauth/start") || path.endsWith("/oauth/poll")) {
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    try {
+      const db = admin();
+      return path.endsWith("/oauth/start") ? await oauthStart(db, body, clientIp(req)) : await oauthPoll(db, body);
+    } catch (error) {
+      console.error(error);
+      return fail("SERVER_ERROR");
+    }
+  }
+
   const activate = path.endsWith("/activate");
   const packLatest = path.endsWith("/pack/latest");
   if (!activate && !packLatest) return new Response("Not found", { status: 404, headers: cors });
